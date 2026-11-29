@@ -47,8 +47,8 @@ public class PeriodeIndisponibleAdapter extends BaseAdapter {
             row = LayoutInflater.from(context).inflate(R.layout.item_periode, parent, false);
         }
 
-        TextView tvDates = row.findViewById(R.id.tvItemPeriodeDates);
-        TextView tvMotif = row.findViewById(R.id.tvItemPeriodeMotif);
+        TextView tvDates = row.findViewById(R.id.tvPeriodeDates);
+        TextView tvMotif = row.findViewById(R.id.tvPeriodeMotif);
 
         PeriodeIndisponible item = periodes.get(position);
         tvDates.setText(sdf.format(item.getDateDebut()) + " - " + sdf.format(item.getDateFin()));

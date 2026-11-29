@@ -3,7 +3,8 @@
     package="com.example.renteasy">
 
     <uses-permission android:name="android.permission.INTERNET" />
-
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -37,6 +38,20 @@
             android:name=".activities.FavorisActivity"
             android:exported="false" />
 
+
+        <activity android:name=".activities.MesAnnoncesActivity" android:exported="false" />
+        <activity android:name=".activities.AddEditAnnonceActivity" android:exported="false" />
+        <activity android:name=".activities.BloquerDatesActivity" android:exported="false" />
+        <!-- FileProvider pour la caméra -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

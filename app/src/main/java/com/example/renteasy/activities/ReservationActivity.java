@@ -238,9 +238,18 @@ public class ReservationActivity extends AppCompatActivity {
     }
 
     private boolean aChevauchement(Date debut, Date fin) {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE);
         for (PeriodeIndisponible periode : periodesIndisponibles) {
-            if (!debut.after(periode.getDateFin()) && !fin.before(periode.getDateDebut())) {
-                return true;
+            try {
+                Date pDebut = sdf.parse(periode.getDateDebut());
+                Date pFin = sdf.parse(periode.getDateFin());
+                if (pDebut != null && pFin != null) {
+                    if (!debut.after(pFin) && !fin.before(pDebut)) {
+                        return true;
+                    }
+                }
+            } catch (ParseException e) {
+                e.printStackTrace();
             }
         }
         return false;
@@ -343,14 +352,7 @@ public class ReservationActivity extends AppCompatActivity {
 
     private List<PeriodeIndisponible> obtenirPeriodesDepuisApiMock(int idObjet) {
         List<PeriodeIndisponible> liste = new ArrayList<>();
-        try {
-            Date d1 = sdfApi.parse("2026-12-05");
-            Date f1 = sdfApi.parse("2026-12-08");
-            if (d1 != null && f1 != null) {
-                liste.add(new PeriodeIndisponible(d1, f1, "Indisponible"));
-            }
-        } catch (ParseException ignored) {
-        }
+        liste.add(new PeriodeIndisponible(1, idObjet, "05/12/2026", "08/12/2026", "Indisponible"));
         return liste;
     }
 

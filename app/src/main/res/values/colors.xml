@@ -19,4 +19,16 @@
     <color name="star_gold">#F5A623</color>
     <color name="status_success">#2E7D32</color>
     <color name="status_danger">#C62828</color>
+
+
+
+    <color name="card_white">#FFFFFF</color>
+    <color name="surface_peach">#F5ECE3</color>
+    <color name="surface_peach_border">#E8D8C8</color>
+    <color name="text_dark">#2D241E</color>
+    <color name="text_muted">#7A6E65</color>
+    <color name="status_green">#2E9E5B</color>
+    <color name="status_green_bg">#E6F6EC</color>
+    <color name="status_red">#D9383A</color>
+    <color name="status_red_bg">#FDEAEA</color>
 </resources>
