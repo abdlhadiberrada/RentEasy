@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFBF7"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -11,6 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:text="Demandes reçues"
+        android:textColor="#111827"
         android:textSize="20sp"
         android:textStyle="bold" />
 
@@ -28,6 +30,7 @@
         android:gravity="center"
         android:padding="16dp"
         android:text="Aucune demande reçue pour le moment."
+        android:textColor="#6B7280"
         android:textSize="15sp"
         android:visibility="gone" />
 
@@ -36,6 +39,6 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:dividerHeight="8dp" />
+        android:dividerHeight="10dp" />
 
 </LinearLayout>

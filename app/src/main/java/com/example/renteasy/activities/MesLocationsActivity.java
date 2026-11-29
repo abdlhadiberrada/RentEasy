@@ -4,12 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.BaseAdapter;
 import android.widget.ListView;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
@@ -18,11 +15,12 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
+import com.example.renteasy.adapters.ReservationAdapter;
+import com.example.renteasy.models.ReservationItem;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class MesLocationsActivity extends AppCompatActivity {
 
@@ -46,7 +44,7 @@ public class MesLocationsActivity extends AppCompatActivity {
             "Annulée"
     };
 
-    private final List<LocationItem> locations = new ArrayList<>();
+    private final List<ReservationItem> locations = new ArrayList<>();
     private ReservationAdapter reservationAdapter;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -75,7 +73,13 @@ public class MesLocationsActivity extends AppCompatActivity {
         progressBarMesLocations = findViewById(R.id.progressBarMesLocations);
         tvLocationsVides = findViewById(R.id.tvLocationsVides);
 
-        reservationAdapter = new ReservationAdapter(locations);
+        reservationAdapter = new ReservationAdapter(
+                this,
+                locations,
+                false,
+                reservationIdMiseEnAvant,
+                null
+        );
         lvMesLocations.setAdapter(reservationAdapter);
     }
 
@@ -138,9 +142,9 @@ public class MesLocationsActivity extends AppCompatActivity {
             if (position < 0 || position >= locations.size()) {
                 return;
             }
-            LocationItem item = locations.get(position);
+            ReservationItem item = locations.get(position);
             Intent intent = new Intent(MesLocationsActivity.this, ReservationDetailActivity.class);
-            intent.putExtra("reservationId", item.reservationId);
+            intent.putExtra("reservationId", item.getReservationId());
             startActivity(intent);
         });
     }
@@ -149,83 +153,14 @@ public class MesLocationsActivity extends AppCompatActivity {
         progressBarMesLocations.setVisibility(View.VISIBLE);
         tvLocationsVides.setVisibility(View.GONE);
 
-        // TODO : remplacer par l'appel API REST (via le package network/) pour récupérer
-        // les locations de l'utilisateur selon roleUtilisateur ("locataire" ou "propriétaire"),
-        // statutFiltre et l'historique.
         mainHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
             locations.clear();
-
             reservationAdapter.notifyDataSetChanged();
             progressBarMesLocations.setVisibility(View.GONE);
             tvLocationsVides.setVisibility(locations.isEmpty() ? View.VISIBLE : View.GONE);
         }, 150);
-    }
-
-    private static class LocationItem {
-        final int reservationId;
-        final String objet;
-        final String dates;
-        final double prix;
-        final String statut;
-
-        LocationItem(int reservationId, String objet, String dates, double prix, String statut) {
-            this.reservationId = reservationId;
-            this.objet = objet;
-            this.dates = dates;
-            this.prix = prix;
-            this.statut = statut;
-        }
-    }
-
-    private class ReservationAdapter extends BaseAdapter {
-        private final List<LocationItem> items;
-
-        ReservationAdapter(List<LocationItem> items) {
-            this.items = items;
-        }
-
-        @Override
-        public int getCount() {
-            return items.size();
-        }
-
-        @Override
-        public Object getItem(int position) {
-            return items.get(position);
-        }
-
-        @Override
-        public long getItemId(int position) {
-            return items.get(position).reservationId;
-        }
-
-        @Override
-        public View getView(int position, View convertView, ViewGroup parent) {
-            View row = convertView;
-            if (row == null) {
-                row = LayoutInflater.from(MesLocationsActivity.this)
-                        .inflate(R.layout.item_reservation, parent, false);
-            }
-
-            TextView tvObjet = row.findViewById(R.id.tvItemReservationObjet);
-            TextView tvDates = row.findViewById(R.id.tvItemReservationDates);
-            TextView tvPrix = row.findViewById(R.id.tvItemReservationPrix);
-            TextView tvStatut = row.findViewById(R.id.tvItemReservationStatut);
-
-            LocationItem current = items.get(position);
-            tvObjet.setText(current.objet);
-            tvDates.setText(current.dates);
-            tvPrix.setText(String.format(Locale.getDefault(), "%.2f MAD", current.prix));
-            tvStatut.setText(current.statut);
-
-            if (current.reservationId == reservationIdMiseEnAvant) {
-                row.setBackgroundResource(android.R.drawable.list_selector_background);
-            }
-
-            return row;
-        }
     }
 }

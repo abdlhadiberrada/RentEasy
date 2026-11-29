@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CalendarView;
 import android.widget.ListView;
@@ -18,6 +17,8 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
+import com.example.renteasy.adapters.PeriodeIndisponibleAdapter;
+import com.example.renteasy.models.PeriodeIndisponible;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -40,15 +41,14 @@ public class ReservationActivity extends AppCompatActivity {
 
     private int objetId = -1;
     private double prixParJour = 0.0;
-    private boolean donneesObjetChargees = false;
+    private boolean donneesChargees = false;
     private boolean enCoursEnvoi = false;
 
     private Date dateDebutSelectionnee;
     private Date dateFinSelectionnee;
 
     private final List<PeriodeIndisponible> periodesIndisponibles = new ArrayList<>();
-    private final List<String> libellesPeriodes = new ArrayList<>();
-    private ArrayAdapter<String> indisponiblesAdapter;
+    private PeriodeIndisponibleAdapter periodeAdapter;
 
     private final SimpleDateFormat sdfAffichage = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
     private final SimpleDateFormat sdfApi = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -63,14 +63,12 @@ public class ReservationActivity extends AppCompatActivity {
             objetId = getIntent().getIntExtra("objetId", -1);
         }
 
-        // التحقق من صحة objetId قبل متابعة العمل
         if (objetId <= 0) {
             Toast.makeText(this, "Objet introuvable (objetId invalide).", Toast.LENGTH_LONG).show();
             finish();
             return;
         }
 
-        // RG-01 : إذا كان الزائر غير متصل، يتم توجيهه إلى LoginActivity ثم العودة إلى ReservationActivity مع objetId
         initViews();
         configurerListeners();
         chargerInfosObjetEtIndisponibilites();
@@ -86,16 +84,10 @@ public class ReservationActivity extends AppCompatActivity {
         progressBarReservation = findViewById(R.id.progressBarReservation);
 
         btnEnvoyerDemande.setEnabled(false);
-
-        // RG-03 : منع اختيار التواريخ الماضية في التقويم
         calendarViewReservation.setMinDate(debutJourneeMillis(System.currentTimeMillis()));
 
-        indisponiblesAdapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_list_item_1,
-                libellesPeriodes
-        );
-        lvPeriodesIndisponibles.setAdapter(indisponiblesAdapter);
+        periodeAdapter = new PeriodeIndisponibleAdapter(this, periodesIndisponibles);
+        lvPeriodesIndisponibles.setAdapter(periodeAdapter);
     }
 
     private void configurerListeners() {
@@ -143,45 +135,32 @@ public class ReservationActivity extends AppCompatActivity {
         btnEnvoyerDemande.setOnClickListener(v -> validerEtEnvoyerDemande());
     }
 
-    /**
-     * جلب سعر اليوم الحقيقي للشيء والفترات غير المتاحة من الـ API REST (عبر حزمة network/).
-     */
     private void chargerInfosObjetEtIndisponibilites() {
         progressBarReservation.setVisibility(View.VISIBLE);
         btnEnvoyerDemande.setEnabled(false);
 
-        // TODO : استبدل هذا الجزء بنداء حقيقي إلى API REST عبر حزمة network/
-        // مثال: GET /api/objets/{objetId} لجلب prix_par_jour + الفترات المحجوزة/المغلقة.
         mainHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
             }
 
-            // قيمة افتراضية مؤقتة القادمة من استجابة الـ API للشيء المطلوب (وليس رقماً ثابتاً مكتوباً في الكود)
-            double prixRecuDepuisApi = obtenirPrixDepuisApiMock(objetId);
-            List<PeriodeIndisponible> periodesRecues = obtenirPeriodesDepuisApiMock(objetId);
+            double prixApi = obtenirPrixDepuisApiMock(objetId);
+            List<PeriodeIndisponible> listeApi = obtenirPeriodesDepuisApiMock(objetId);
 
-            if (prixRecuDepuisApi <= 0) {
+            if (prixApi <= 0) {
                 progressBarReservation.setVisibility(View.GONE);
-                donneesObjetChargees = false;
+                donneesChargees = false;
                 Toast.makeText(this, "Impossible de récupérer le tarif de l'objet.", Toast.LENGTH_LONG).show();
                 return;
             }
 
-            prixParJour = prixRecuDepuisApi;
-            donneesObjetChargees = true;
+            prixParJour = prixApi;
+            donneesChargees = true;
 
             periodesIndisponibles.clear();
-            libellesPeriodes.clear();
-            periodesIndisponibles.addAll(periodesRecues);
+            periodesIndisponibles.addAll(listeApi);
+            periodeAdapter.notifyDataSetChanged();
 
-            for (PeriodeIndisponible p : periodesIndisponibles) {
-                libellesPeriodes.add(
-                        sdfAffichage.format(p.debut) + " -> " + sdfAffichage.format(p.fin) + " (" + p.motif + ")"
-                );
-            }
-
-            indisponiblesAdapter.notifyDataSetChanged();
             calculerPrixTotal();
             progressBarReservation.setVisibility(View.GONE);
             btnEnvoyerDemande.setEnabled(true);
@@ -225,7 +204,6 @@ public class ReservationActivity extends AppCompatActivity {
                         tvDateFin.setText("Date fin : " + sdfAffichage.format(dateFinSelectionnee));
                     }
 
-                    // مزامنة التقويم مع التاريخ المختار
                     calendarViewReservation.setDate(choisie.getTime(), true, true);
                     calculerPrixTotal();
                 },
@@ -242,63 +220,40 @@ public class ReservationActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    /**
-     * حساب السعر الإجمالي بناءً على عدد الأيام و prixParJour.
-     * قاعدة الأيام المعتمدة هنا: شمولية الأيام بحد أدنى يوم واحد (max(1, diffJours + 1))،
-     * بحيث إذا كان تاريخ البداية = تاريخ النهاية يُحسب 1 يوم.
-     * إذا أردتم فرق الأيام فقط بدون (+ 1)، بدّل السطر إلى:
-     * long jours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis));
-     */
     private void calculerPrixTotal() {
-        if (!donneesObjetChargees || prixParJour <= 0) {
+        if (!donneesChargees || prixParJour <= 0) {
             tvPrixTotal.setText("Prix total : -- MAD");
             return;
         }
-        if (dateDebutSelectionnee == null || dateFinSelectionnee == null) {
-            tvPrixTotal.setText("Prix total : 0,00 MAD");
-            return;
-        }
-        if (dateFinSelectionnee.before(dateDebutSelectionnee)) {
-            tvPrixTotal.setText("Prix total : 0,00 MAD");
+        if (dateDebutSelectionnee == null || dateFinSelectionnee == null || dateFinSelectionnee.before(dateDebutSelectionnee)) {
+            tvPrixTotal.setText("Prix total : 0 MAD");
             return;
         }
 
         long diffMillis = dateFinSelectionnee.getTime() - dateDebutSelectionnee.getTime();
-        long diffJours = TimeUnit.MILLISECONDS.toDays(diffMillis);
-        long nombreJours = Math.max(1L, diffJours + 1);
-        double total = nombreJours * prixParJour;
+        long jours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis) + 1);
+        double total = jours * prixParJour;
 
-        tvPrixTotal.setText(
-                String.format(Locale.getDefault(), "Prix total : %.2f MAD (%d j × %.2f MAD)", total, nombreJours, prixParJour)
-        );
+        tvPrixTotal.setText(String.format(Locale.getDefault(), "Prix total : %.0f MAD (%d j)", total, jours));
     }
 
-    /**
-     * RG-02 : التحقق من عدم وجود أي تعارض بين الفترة المختارة [debut, fin]
-     * وأي فترة غير متاحة (حجز مقبول، حجز جارٍ، أو فترة مغلقة من طرف المالك).
-     */
     private boolean aChevauchement(Date debut, Date fin) {
         for (PeriodeIndisponible periode : periodesIndisponibles) {
-            if (!debut.after(periode.fin) && !fin.before(periode.debut)) {
+            if (!debut.after(periode.getDateFin()) && !fin.before(periode.getDateDebut())) {
                 return true;
             }
         }
         return false;
     }
 
-    /**
-     * التحقق من الشروط والقواعد ثم إرسال طلب الحجز عبر الـ API مع قفل الزر ومنع التكرار.
-     */
     private void validerEtEnvoyerDemande() {
         if (enCoursEnvoi) {
             return;
         }
-
-        if (objetId <= 0 || !donneesObjetChargees || prixParJour <= 0) {
+        if (objetId <= 0 || !donneesChargees || prixParJour <= 0) {
             Toast.makeText(this, "Les informations de l'objet ne sont pas disponibles.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (dateDebutSelectionnee == null || dateFinSelectionnee == null) {
             Toast.makeText(this, "Veuillez sélectionner une date de début et une date de fin.", Toast.LENGTH_SHORT).show();
             return;
@@ -309,26 +264,23 @@ public class ReservationActivity extends AppCompatActivity {
             Toast.makeText(this, "Les dates passées ne sont pas réservables.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (dateFinSelectionnee.before(dateDebutSelectionnee)) {
             Toast.makeText(this, "La date de fin ne peut pas précéder la date de début.", Toast.LENGTH_SHORT).show();
             return;
         }
-
         if (aChevauchement(dateDebutSelectionnee, dateFinSelectionnee)) {
             new AlertDialog.Builder(this)
                     .setTitle("Conflit de dates")
-                    .setMessage("La période choisie chevauche une période déjà indisponible. Veuillez choisir d'autres dates.")
+                    .setMessage("La période choisie chevauche une période déjà indisponible.")
                     .setPositiveButton("OK", null)
                     .show();
             return;
         }
 
         long diffMillis = dateFinSelectionnee.getTime() - dateDebutSelectionnee.getTime();
-        long nombreJours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis) + 1);
-        double prixTotal = nombreJours * prixParJour;
+        long jours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis) + 1);
+        double prixTotal = jours * prixParJour;
 
-        // قفل الزر وإظهار ProgressBar لتفادي الضغط المتكرر وتسجيل الحجز مرتين
         enCoursEnvoi = true;
         btnEnvoyerDemande.setEnabled(false);
         progressBarReservation.setVisibility(View.VISIBLE);
@@ -336,8 +288,6 @@ public class ReservationActivity extends AppCompatActivity {
         String dateDebutStr = sdfApi.format(dateDebutSelectionnee);
         String dateFinStr = sdfApi.format(dateFinSelectionnee);
 
-        // TODO : استدعاء endpoint إرسال طلب الحجز في حزمة network/
-        // وإرسال: objetId, date_debut (dateDebutStr), date_fin (dateFinStr), prix_total (prixTotal), statut = "En attente"
         envoyerDemandeVersApi(objetId, dateDebutStr, dateFinStr, prixTotal, new CallbackCreationReservation() {
             @Override
             public void onSuccess(int reservationIdCreee) {
@@ -370,9 +320,6 @@ public class ReservationActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * إرجاع بداية اليوم بالمللي ثانية (00:00:00.000) لتوحيد المقارنات الزمنية.
-     */
     private long debutJourneeMillis(long timestamp) {
         Calendar cal = Calendar.getInstance();
         cal.setTimeInMillis(timestamp);
@@ -391,12 +338,10 @@ public class ReservationActivity extends AppCompatActivity {
     }
 
     private double obtenirPrixDepuisApiMock(int idObjet) {
-        // يُستبدل بالقيمة الحقيقية القادمة من JSON الـ API للشيء idObjet
-        return idObjet > 0 ? 150.0 : 0.0;
+        return idObjet > 0 ? 120.0 : 0.0;
     }
 
     private List<PeriodeIndisponible> obtenirPeriodesDepuisApiMock(int idObjet) {
-        // يُستبدل بالقائمة الحقيقية القادمة من JSON الـ API للشيء idObjet
         List<PeriodeIndisponible> liste = new ArrayList<>();
         try {
             Date d1 = sdfApi.parse("2026-12-05");
@@ -416,31 +361,17 @@ public class ReservationActivity extends AppCompatActivity {
             double prixTotal,
             CallbackCreationReservation callback
     ) {
-        // يُستبدل بنداء Retrofit / HttpURLConnection في حزمة network/
         mainHandler.postDelayed(() -> {
             if (idObjet > 0 && prixTotal > 0 && !dateDebut.isEmpty() && !dateFin.isEmpty()) {
-                int idNouvelleReservation = 101;
-                callback.onSuccess(idNouvelleReservation);
+                callback.onSuccess(101);
             } else {
                 callback.onError("Échec de l'envoi de la demande de réservation.");
             }
-        }, 400);
+        }, 350);
     }
 
     private interface CallbackCreationReservation {
         void onSuccess(int reservationIdCreee);
         void onError(String messageErreur);
-    }
-
-    private static class PeriodeIndisponible {
-        final Date debut;
-        final Date fin;
-        final String motif;
-
-        PeriodeIndisponible(Date debut, Date fin, String motif) {
-            this.debut = debut;
-            this.fin = fin;
-            this.motif = motif;
-        }
     }
 }

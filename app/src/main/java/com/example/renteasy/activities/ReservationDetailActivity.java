@@ -77,8 +77,6 @@ public class ReservationDetailActivity extends AppCompatActivity {
         progressBarDetail.setVisibility(View.VISIBLE);
         setBoutonsActifs(false);
 
-        // TODO : remplacer par l'appel API REST (via network/) pour récupérer
-        // objet, dates, prix, statut, interlocuteur et proprietaireId de reservationId.
         mainHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;
@@ -100,16 +98,9 @@ public class ReservationDetailActivity extends AppCompatActivity {
                 || "Acceptée".equals(statutActuel)
                 || "En cours".equals(statutActuel);
         btnAnnulerReservation.setVisibility(peutAnnuler ? View.VISIBLE : View.GONE);
-
-        // Remise : passage de "Acceptée" à "En cours" (objet remis au locataire)
         btnRemiseObjet.setVisibility("Acceptée".equals(statutActuel) ? View.VISIBLE : View.GONE);
-
-        // Terminée : passage de "En cours" à "Terminée" (objet restitué)
         btnMarquerTerminee.setVisibility("En cours".equals(statutActuel) ? View.VISIBLE : View.GONE);
-
-        // Laisser un avis : possible après location "Terminée" (RG-05)
         btnLaisserAvis.setVisibility("Terminée".equals(statutActuel) ? View.VISIBLE : View.GONE);
-
         btnContacter.setVisibility(View.VISIBLE);
     }
 
@@ -181,8 +172,6 @@ public class ReservationDetailActivity extends AppCompatActivity {
         progressBarDetail.setVisibility(View.VISIBLE);
         setBoutonsActifs(false);
 
-        // TODO : remplacer par l'appel API REST (via network/) pour enregistrer nouveauStatut
-        // ("Annulée", "En cours" ou "Terminée") pour reservationId.
         mainHandler.postDelayed(() -> {
             if (isFinishing() || isDestroyed()) {
                 return;

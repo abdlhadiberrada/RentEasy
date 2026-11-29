@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#FFFBF7"
     android:fillViewport="true"
     android:padding="16dp">
 
@@ -16,6 +17,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="Objet : -"
+            android:textColor="#111827"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -25,6 +27,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="Dates : -"
+            android:textColor="#4B5563"
             android:textSize="15sp" />
 
         <TextView
@@ -33,7 +36,9 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="Prix : -"
-            android:textSize="15sp" />
+            android:textColor="#EA580C"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvDetailStatut"
@@ -41,6 +46,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:text="Statut : -"
+            android:textColor="#111827"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -50,6 +56,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:text="Interlocuteur : -"
+            android:textColor="#4B5563"
             android:textSize="15sp" />
 
         <ProgressBar
@@ -65,34 +72,44 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Annuler" />
+            android:backgroundTint="#FEE2E2"
+            android:text="Annuler"
+            android:textColor="#B91C1C" />
 
         <Button
             android:id="@+id/btnRemiseObjet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Remise" />
+            android:backgroundTint="#F97316"
+            android:text="Remise"
+            android:textColor="#FFFFFF" />
 
         <Button
             android:id="@+id/btnMarquerTerminee"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Terminée" />
+            android:backgroundTint="#F97316"
+            android:text="Terminée"
+            android:textColor="#FFFFFF" />
 
         <Button
             android:id="@+id/btnLaisserAvis"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
-            android:text="Laisser un avis" />
+            android:backgroundTint="#FFEDD5"
+            android:text="Laisser un avis"
+            android:textColor="#EA580C" />
 
         <Button
             android:id="@+id/btnContacter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Contacter" />
+            android:backgroundTint="#FFFFFF"
+            android:text="Contacter"
+            android:textColor="#111827" />
 
     </LinearLayout>
 
