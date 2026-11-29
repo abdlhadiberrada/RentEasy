@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_cream"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <!-- Recherche par nom -->
+    <SearchView
+        android:id="@+id/searchViewCatalogue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/surface_white"
+        android:iconifiedByDefault="false"
+        android:queryHint="Rechercher par nom..." />
+
+    <!-- Filtre catégorie + Filtre prix min / max -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Spinner
+            android:id="@+id/spinnerCategorie"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@color/surface_white" />
+
+        <EditText
+            android:id="@+id/etPrixMin"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="0.7"
+            android:background="@color/surface_white"
+            android:hint="Min"
+            android:inputType="numberDecimal"
+            android:paddingHorizontal="8dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etPrixMax"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="0.7"
+            android:background="@color/surface_white"
+            android:hint="Max"
+            android:inputType="numberDecimal"
+            android:paddingHorizontal="8dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/btnAppliquerFiltres"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="@color/orange_primary"
+        android:text="Filtrer / Appliquer"
+        android:textColor="@color/text_on_orange" />
+
+    <!-- Chargement -->
+    <ProgressBar
+        android:id="@+id/progressBarCatalogue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:indeterminateTint="@color/orange_primary"
+        android:visibility="gone" />
+
+    <!-- Message liste vide -->
+    <TextView
+        android:id="@+id/tvCatalogueVide"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center"
+        android:text="Aucun objet trouvé pour ces critères."
+        android:textColor="@color/text_secondary"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
+    <!-- Liste des objets -->
+    <ListView
+        android:id="@+id/listViewCatalogue"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:divider="@color/bg_cream"
+        android:dividerHeight="8dp" />
+
+</LinearLayout>

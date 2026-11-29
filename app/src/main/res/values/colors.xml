@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- Couleurs principales inspirées des images RentEasy -->
+    <color name="orange_primary">#FF6B00</color>
+    <color name="orange_dark">#D95300</color>
+    <color name="orange_light">#FFE8D6</color>
+
+    <!-- Arrière-plans et surfaces -->
+    <color name="bg_cream">#FFF7F0</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="border_soft">#EAD8C8</color>
+
+    <!-- Textes et icônes -->
+    <color name="text_primary">#1E1B18</color>
+    <color name="text_secondary">#6E655F</color>
+    <color name="text_on_orange">#FFFFFF</color>
+
+    <!-- États / accents -->
+    <color name="star_gold">#F5A623</color>
+    <color name="status_success">#2E7D32</color>
+    <color name="status_danger">#C62828</color>
 </resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_profil"
+        android:title="Profil" />
+    <item
+        android:id="@+id/action_favoris"
+        android:title="Favoris" />
+    <item
+        android:id="@+id/action_mes_annonces"
+        android:title="Mes annonces" />
+    <item
+        android:id="@+id/action_mes_locations"
+        android:title="Mes locations" />
+    <item
+        android:id="@+id/action_demandes_recues"
+        android:title="Demandes reçues" />
+    <item
+        android:id="@+id/action_connexion_deconnexion"
+        android:title="Se connecter / Déconnexion" />
+</menu>
