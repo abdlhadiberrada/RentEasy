@@ -1,0 +1,129 @@
+
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/re_bg_screen"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Créer un compte"
+            android:textColor="@color/re_brown"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Rejoignez la communauté RentEasy"
+            android:textColor="@color/re_grey"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/edtName"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="24dp"
+            android:hint="Nom complet"
+            android:inputType="textPersonName|textCapWords" />
+
+        <EditText
+            android:id="@+id/edtRegEmail"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:hint="Adresse e-mail"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/edtPhone"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:hint="Téléphone"
+            android:inputType="phone" />
+
+        <EditText
+            android:id="@+id/edtCity"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:hint="Ville"
+            android:inputType="textCapWords" />
+
+        <EditText
+            android:id="@+id/edtRegPassword"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:hint="Mot de passe"
+            android:inputType="textPassword" />
+
+        <EditText
+            android:id="@+id/edtConfirmPassword"
+            style="@style/RE.Input"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="14dp"
+            android:hint="Confirmer le mot de passe"
+            android:inputType="textPassword" />
+
+        <CheckBox
+            android:id="@+id/checkTerms"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:buttonTint="@color/re_orange"
+            android:text="J'accepte les conditions d'utilisation"
+            android:textColor="@color/re_brown" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnRegister"
+            style="@style/RE.Button"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:text="S'inscrire" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:id="@+id/progressRegister"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:indeterminateTint="#F47712"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/txtLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="14dp"
+            android:text="Vous avez déjà un compte ? Se connecter"
+            android:textColor="@color/re_brown"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>

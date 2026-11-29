@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="re_orange">#F47712</color>
+    <color name="re_brown">#3B1F0E</color>
+    <color name="re_grey">#8A7060</color>
+    <color name="re_cream">#FFF3E6</color>
+    <color name="re_line">#F1DDC9</color>
+    <color name="re_green">#2E9E4F</color>
+    <color name="re_red">#D93025</color>
 </resources>
