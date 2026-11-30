@@ -21,8 +21,12 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.ObjetAdapter;
+import com.example.renteasy.models.Annonce;
 import com.example.renteasy.models.ObjetItem;
+import com.example.renteasy.utils.LocalDataStore;
+import com.example.renteasy.utils.NavigationHelper;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -53,7 +57,7 @@ public class CatalogueActivity extends AppCompatActivity {
 
         initialiserVues();
         configurerSpinnerCategories();
-        chargerDonneesMock();
+        chargerDonnees();
         appliquerExtrasRecus();
         configurerEvenements();
         filtrerEtTrier();
@@ -74,7 +78,7 @@ public class CatalogueActivity extends AppCompatActivity {
     }
 
     private void configurerSpinnerCategories() {
-        String[] categories = {"Toutes", "Bricolage", "Sport", "Photo", "Electronique", "Maison"};
+        String[] categories = {"Toutes", "Électronique", "Outils", "Bricolage", "Sport", "Gaming", "Photo", "Maison"};
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
@@ -84,15 +88,27 @@ public class CatalogueActivity extends AppCompatActivity {
         spinnerCategorie.setAdapter(spinnerAdapter);
     }
 
-    private void chargerDonneesMock() {
+    private void chargerDonnees() {
         progressBarCatalogue.setVisibility(View.VISIBLE);
         tousLesObjets.clear();
 
-        tousLesObjets.add(new ObjetItem(1, "Console PlayStation 5", "Electronique", 120.0, 4.8, "Marrakech", 4, 0));
-        tousLesObjets.add(new ObjetItem(2, "Appareil photo Canon EOS R50", "Photo", 100.0, 4.7, "Casablanca", 3, 0));
-        tousLesObjets.add(new ObjetItem(3, "Perceuse Bosch", "Bricolage", 80.0, 4.7, "Rabat", 2, 0));
-        tousLesObjets.add(new ObjetItem(4, "Casque Sony WH-1000XM5", "Electronique", 70.0, 4.9, "Marrakech", 1, 0));
-        tousLesObjets.add(new ObjetItem(5, "Ballon et kit fitness", "Sport", 50.0, 4.5, "Agadir", 0, 0));
+        int ordre = 10;
+        for (Annonce a : LocalDataStore.getInstance().getAnnonces()) {
+            if ("Disponible".equalsIgnoreCase(a.getStatut())) {
+                tousLesObjets.add(new ObjetItem(
+                        a.getId(), a.getTitre(), a.getCategorie(),
+                        a.getPrixParJour(), 4.8, a.getVille(), ordre--, 0
+                ));
+            }
+        }
+
+        if (tousLesObjets.isEmpty()) {
+            tousLesObjets.add(new ObjetItem(1, "Console PlayStation 5", "Gaming", 120.0, 4.8, "Marrakech", 4, 0));
+            tousLesObjets.add(new ObjetItem(2, "Appareil photo Canon EOS R50", "Photo", 100.0, 4.7, "Casablanca", 3, 0));
+            tousLesObjets.add(new ObjetItem(3, "Perceuse Bosch", "Outils", 80.0, 4.7, "Rabat", 2, 0));
+            tousLesObjets.add(new ObjetItem(4, "Casque Sony WH-1000XM5", "Électronique", 70.0, 4.9, "Marrakech", 1, 0));
+            tousLesObjets.add(new ObjetItem(5, "Ballon et kit fitness", "Sport", 50.0, 4.5, "Agadir", 0, 0));
+        }
 
         progressBarCatalogue.setVisibility(View.GONE);
     }
@@ -102,11 +118,15 @@ public class CatalogueActivity extends AppCompatActivity {
         if (intent == null) return;
 
         String categorieRecue = intent.getStringExtra("categorie");
-        String motCleRecu = intent.getStringExtra("mot_cle");
+        String motCleRecu = intent.getStringExtra("motCle");
+        if (TextUtils.isEmpty(motCleRecu)) {
+            motCleRecu = intent.getStringExtra("mot_cle");
+        }
 
         if (!TextUtils.isEmpty(categorieRecue)) {
+            String catNorm = normaliser(categorieRecue);
             for (int i = 0; i < spinnerCategorie.getCount(); i++) {
-                if (categorieRecue.equalsIgnoreCase(spinnerCategorie.getItemAtPosition(i).toString())) {
+                if (catNorm.equals(normaliser(spinnerCategorie.getItemAtPosition(i).toString()))) {
                     spinnerCategorie.setSelection(i);
                     break;
                 }
@@ -116,6 +136,13 @@ public class CatalogueActivity extends AppCompatActivity {
         if (!TextUtils.isEmpty(motCleRecu)) {
             searchViewCatalogue.setQuery(motCleRecu, false);
         }
+    }
+
+    private String normaliser(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT)
+                .trim();
     }
 
     private void configurerEvenements() {
@@ -142,21 +169,12 @@ public class CatalogueActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
-            }
+            public void onNothingSelected(AdapterView<?> parent) {}
         });
 
         listViewCatalogue.setOnItemClickListener((parent, view, position, id) -> {
             ObjetItem objetClique = objetsAffiches.get(position);
-            Intent intent = new Intent();
-            intent.setClassName(CatalogueActivity.this, "com.example.renteasy.activities.ObjetDetailActivity");
-            intent.putExtra("objetId", objetClique.getId());
-            try {
-                Class.forName(intent.getComponent().getClassName());
-                startActivity(intent);
-            } catch (ClassNotFoundException e) {
-                Toast.makeText(CatalogueActivity.this, "ObjetDetailActivity pas encore cree (objetId=" + objetClique.getId() + ")", Toast.LENGTH_SHORT).show();
-            }
+            NavigationHelper.toObjetDetail(CatalogueActivity.this, objetClique.getId());
         });
     }
 
@@ -175,7 +193,7 @@ public class CatalogueActivity extends AppCompatActivity {
         Double prixMax = parseDoubleOuNull(etPrixMax.getText().toString().trim());
 
         if (prixMin != null && prixMax != null && prixMin > prixMax) {
-            Toast.makeText(this, "Le prix min ne doit pas depasser le prix max.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Le prix min ne doit pas dépasser le prix max.", Toast.LENGTH_SHORT).show();
             progressBarCatalogue.setVisibility(View.GONE);
             return;
         }
@@ -187,7 +205,7 @@ public class CatalogueActivity extends AppCompatActivity {
                     || item.getVille().toLowerCase(Locale.ROOT).contains(motCle);
 
             boolean matchCategorie = "Toutes".equalsIgnoreCase(categorieSelectionnee)
-                    || item.getCategorie().equalsIgnoreCase(categorieSelectionnee);
+                    || normaliser(item.getCategorie()).equals(normaliser(categorieSelectionnee));
 
             boolean matchPrixMin = prixMin == null || item.getPrixParJour() >= prixMin;
             boolean matchPrixMax = prixMax == null || item.getPrixParJour() <= prixMax;
@@ -224,9 +242,7 @@ public class CatalogueActivity extends AppCompatActivity {
     }
 
     private Double parseDoubleOuNull(String valeur) {
-        if (TextUtils.isEmpty(valeur)) {
-            return null;
-        }
+        if (TextUtils.isEmpty(valeur)) return null;
         try {
             return Double.parseDouble(valeur);
         } catch (NumberFormatException e) {

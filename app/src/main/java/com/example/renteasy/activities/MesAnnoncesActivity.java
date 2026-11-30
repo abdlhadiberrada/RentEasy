@@ -1,7 +1,6 @@
 package com.example.renteasy.activities;
 
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -17,6 +16,7 @@ import com.example.renteasy.R;
 import com.example.renteasy.adapters.AnnonceAdapter;
 import com.example.renteasy.models.Annonce;
 import com.example.renteasy.utils.LocalDataStore;
+import com.example.renteasy.utils.NavigationHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,13 +42,8 @@ public class MesAnnoncesActivity extends AppCompatActivity implements AnnonceAda
         chipDisponibles = findViewById(R.id.chipDisponibles);
         chipSuspendues = findViewById(R.id.chipSuspendues);
 
-        btnBack.setOnClickListener(v -> finish());
-
-        btnAjouter.setOnClickListener(v -> {
-            Intent intent = new Intent(this, AddEditAnnonceActivity.class);
-            intent.putExtra("MODE", "CREATE");
-            startActivity(intent);
-        });
+        btnBack.setOnClickListener(v -> NavigationHelper.goBack(this));
+        btnAjouter.setOnClickListener(v -> NavigationHelper.fromMesAnnoncesToCreate(this));
 
         setupRecyclerView();
         setupFilterListeners();
@@ -99,18 +94,12 @@ public class MesAnnoncesActivity extends AppCompatActivity implements AnnonceAda
 
     @Override
     public void onEditClick(Annonce annonce) {
-        Intent intent = new Intent(this, AddEditAnnonceActivity.class);
-        intent.putExtra("MODE", "EDIT");
-        intent.putExtra("objetId", annonce.getId());
-        startActivity(intent);
+        NavigationHelper.fromMesAnnoncesToEdit(this, annonce.getId());
     }
 
     @Override
     public void onGererDatesClick(Annonce annonce) {
-        Intent intent = new Intent(this, BloquerDatesActivity.class);
-        intent.putExtra("objetId", annonce.getId());
-        intent.putExtra("objetTitre", annonce.getTitre());
-        startActivity(intent);
+        NavigationHelper.fromMesAnnoncesToBloquerDates(this, annonce.getId(), annonce.getTitre());
     }
 
     @Override

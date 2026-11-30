@@ -18,51 +18,76 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RentEasy">
 
-        <!-- Écran d'accueil -->
+        <!-- Écran de démarrage : LoginActivity -->
         <activity
-            android:name=".activities.MainActivity"
-            android:exported="true">
-
+            android:name=".activities.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
         </activity>
 
-        <!-- Deuxième écran -->
+        <!-- Wissal : Comptes, Profil et Avis -->
         <activity
-            android:name=".activities.MainActivity2"
+            android:name=".activities.SplashActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.RegisterActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            tools:ignore="MissingClass" />
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".activities.ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.EditProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.AvisListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.AddAvisActivity"
+            android:exported="false" />
 
-        <!-- Catalogue -->
+        <!-- Khaoula : Accueil, Catalogue, Détail et Favoris -->
+        <activity
+            android:name=".activities.MainActivity"
+            android:exported="false" />
         <activity
             android:name=".activities.CatalogueActivity"
             android:exported="false" />
-
-        <!-- Détail d'un objet -->
         <activity
             android:name=".activities.ObjetDetailActivity"
             android:exported="false" />
-
-        <!-- Favoris -->
         <activity
             android:name=".activities.FavorisActivity"
             android:exported="false" />
 
-        <!-- Gestion des annonces -->
+        <!-- Abdelhadi : Annonces et Disponibilités -->
         <activity
             android:name=".activities.MesAnnoncesActivity"
             android:exported="false" />
-
         <activity
             android:name=".activities.AddEditAnnonceActivity"
-            android:exported="false" />
-
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activities.BloquerDatesActivity"
+            android:exported="false" />
+
+        <!-- Sumayya : Réservations et Locations -->
+        <activity
+            android:name=".activities.ReservationActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.DemandesRecuesActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.MesLocationsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activities.ReservationDetailActivity"
             android:exported="false" />
 
         <!-- FileProvider pour la caméra -->
@@ -71,11 +96,9 @@
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
-
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
-
         </provider>
 
     </application>

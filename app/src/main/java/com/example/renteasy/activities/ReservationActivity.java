@@ -1,7 +1,6 @@
 package com.example.renteasy.activities;
 
 import android.app.DatePickerDialog;
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -18,7 +17,10 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.PeriodeIndisponibleAdapter;
+import com.example.renteasy.models.Annonce;
 import com.example.renteasy.models.PeriodeIndisponible;
+import com.example.renteasy.utils.LocalDataStore;
+import com.example.renteasy.utils.NavigationHelper;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -59,13 +61,13 @@ public class ReservationActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reservation);
 
-        if (getIntent() != null && getIntent().hasExtra("objetId")) {
-            objetId = getIntent().getIntExtra("objetId", -1);
+        if (getIntent() != null) {
+            objetId = getIntent().getIntExtra("objetId", getIntent().getIntExtra("idObjet", 1));
         }
 
         if (objetId <= 0) {
             Toast.makeText(this, "Objet introuvable (objetId invalide).", Toast.LENGTH_LONG).show();
-            finish();
+            NavigationHelper.goBack(this);
             return;
         }
 
@@ -144,8 +146,19 @@ public class ReservationActivity extends AppCompatActivity {
                 return;
             }
 
-            double prixApi = obtenirPrixDepuisApiMock(objetId);
-            List<PeriodeIndisponible> listeApi = obtenirPeriodesDepuisApiMock(objetId);
+            // Lire le tarif réel depuis LocalDataStore si l'objet y est enregistré
+            Annonce annonce = LocalDataStore.getInstance().getAnnonceById(objetId);
+            double prixApi = (annonce != null && annonce.getPrixParJour() > 0)
+                    ? annonce.getPrixParJour()
+                    : obtenirPrixDepuisApiMock(objetId);
+
+            // Récupérer les périodes bloquées par le propriétaire dans BloquerDatesActivity + périodes démo
+            List<PeriodeIndisponible> listeApi = new ArrayList<>(
+                    LocalDataStore.getInstance().getPeriodesForObjet(objetId)
+            );
+            if (listeApi.isEmpty()) {
+                listeApi.addAll(obtenirPeriodesDepuisApiMock(objetId));
+            }
 
             if (prixApi <= 0) {
                 progressBarReservation.setVisibility(View.GONE);
@@ -307,10 +320,9 @@ public class ReservationActivity extends AppCompatActivity {
                     progressBarReservation.setVisibility(View.GONE);
                     enCoursEnvoi = false;
 
-                    Intent intent = new Intent(ReservationActivity.this, MesLocationsActivity.class);
-                    intent.putExtra("reservationId", reservationIdCreee);
-                    startActivity(intent);
-                    finish();
+                    Toast.makeText(ReservationActivity.this, "Demande de réservation envoyée !", Toast.LENGTH_SHORT).show();
+                    // Table 5.2 : ReservationActivity -> Demande envoyée -> MesLocationsActivity (reservationId)
+                    NavigationHelper.fromReservationToMesLocations(ReservationActivity.this, reservationIdCreee);
                 });
             }
 

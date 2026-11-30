@@ -1,9 +1,6 @@
-
 package com.example.renteasy.activities;
-import com.example.renteasy.R;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.Bundle;
 import android.util.Patterns;
 import android.widget.Button;
@@ -11,6 +8,9 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import com.example.renteasy.R;
+import com.example.renteasy.utils.NavigationHelper;
 
 public class RegisterActivity extends Activity {
 
@@ -36,18 +36,10 @@ public class RegisterActivity extends Activity {
         txtLogin = findViewById(R.id.txtLogin);
 
         btnRegister.setOnClickListener(v -> register());
-
-        txtLogin.setOnClickListener(v -> {
-            startActivity(new Intent(
-                    RegisterActivity.this,
-                    LoginActivity.class
-            ));
-            finish();
-        });
+        txtLogin.setOnClickListener(v -> NavigationHelper.goBack(this));
     }
 
     private void register() {
-
         String name = edtName.getText().toString().trim();
         String email = edtRegEmail.getText().toString().trim();
         String phone = edtPhone.getText().toString().trim();
@@ -57,46 +49,55 @@ public class RegisterActivity extends Activity {
 
         if (name.isEmpty()) {
             edtName.setError("Nom obligatoire");
+            edtName.requestFocus();
             return;
         }
 
-        if (email.isEmpty() ||
-                !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+        if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             edtRegEmail.setError("Email invalide");
+            edtRegEmail.requestFocus();
             return;
         }
 
         if (phone.isEmpty()) {
             edtPhone.setError("Téléphone obligatoire");
+            edtPhone.requestFocus();
             return;
         }
 
         if (city.isEmpty()) {
             edtCity.setError("Ville obligatoire");
+            edtCity.requestFocus();
             return;
         }
 
         if (password.length() < 6) {
             edtRegPassword.setError("Minimum 6 caractères");
+            edtRegPassword.requestFocus();
             return;
         }
 
         if (!password.equals(confirm)) {
-            edtConfirmPassword.setError(
-                    "Les mots de passe ne correspondent pas"
-            );
+            edtConfirmPassword.setError("Les mots de passe ne correspondent pas");
+            edtConfirmPassword.requestFocus();
             return;
         }
 
         if (!checkTerms.isChecked()) {
-            Toast.makeText(this,
-                    "Veuillez accepter les conditions",
-                    Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Veuillez accepter les conditions", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        Toast.makeText(this,
-                "Formulaire valide. Inscription serveur à intégrer.",
-                Toast.LENGTH_LONG).show();
+        getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .edit()
+                .putInt("userId", 10)
+                .putString("userName", name)
+                .putString("userEmail", email)
+                .putString("userPhone", phone)
+                .putString("userCity", city)
+                .apply();
+
+        Toast.makeText(this, "Inscription réussie ! Connectez-vous.", Toast.LENGTH_SHORT).show();
+        NavigationHelper.fromRegisterToLogin(this, email);
     }
 }

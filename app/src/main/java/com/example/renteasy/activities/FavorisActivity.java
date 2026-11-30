@@ -1,6 +1,5 @@
 package com.example.renteasy.activities;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -16,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.FavoriAdapter;
 import com.example.renteasy.models.ObjetItem;
+import com.example.renteasy.utils.NavigationHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,9 +48,7 @@ public class FavorisActivity extends AppCompatActivity {
         btnExplorerCatalogueFavoris = findViewById(R.id.btnExplorerCatalogueFavoris);
         listViewFavoris = findViewById(R.id.listViewFavoris);
 
-        adapter = new FavoriAdapter(this, listeFavoris, (position, favori) ->
-                afficherConfirmationRetrait(position, favori)
-        );
+        adapter = new FavoriAdapter(this, listeFavoris, this::afficherConfirmationRetrait);
         listViewFavoris.setAdapter(adapter);
     }
 
@@ -58,7 +56,7 @@ public class FavorisActivity extends AppCompatActivity {
         progressBarFavoris.setVisibility(View.VISIBLE);
         listeFavoris.clear();
 
-        listeFavoris.add(new ObjetItem(1, "Console PlayStation 5", "Electronique", 120.0, 4.8, "Marrakech", 4, 0));
+        listeFavoris.add(new ObjetItem(1, "Console PlayStation 5", "Gaming", 120.0, 4.8, "Marrakech", 4, 0));
         listeFavoris.add(new ObjetItem(2, "Appareil photo Canon EOS R50", "Photo", 100.0, 4.7, "Casablanca", 3, 0));
 
         adapter.notifyDataSetChanged();
@@ -69,15 +67,7 @@ public class FavorisActivity extends AppCompatActivity {
     private void configurerEvenements() {
         listViewFavoris.setOnItemClickListener((parent, view, position, id) -> {
             ObjetItem favoriClique = listeFavoris.get(position);
-            Intent intent = new Intent();
-            intent.setClassName(FavorisActivity.this, "com.example.renteasy.activities.ObjetDetailActivity");
-            intent.putExtra("objetId", favoriClique.getId());
-            try {
-                Class.forName(intent.getComponent().getClassName());
-                startActivity(intent);
-            } catch (ClassNotFoundException e) {
-                Toast.makeText(this, "ObjetDetailActivity pas encore cree (objetId=" + favoriClique.getId() + ")", Toast.LENGTH_SHORT).show();
-            }
+            NavigationHelper.fromFavorisToObjetDetail(FavorisActivity.this, favoriClique.getId());
         });
 
         listViewFavoris.setOnItemLongClickListener((parent, view, position, id) -> {
@@ -86,16 +76,8 @@ public class FavorisActivity extends AppCompatActivity {
             return true;
         });
 
-        btnExplorerCatalogueFavoris.setOnClickListener(v -> {
-            Intent intent = new Intent();
-            intent.setClassName(FavorisActivity.this, "com.example.renteasy.activities.CatalogueActivity");
-            try {
-                Class.forName(intent.getComponent().getClassName());
-                startActivity(intent);
-            } catch (ClassNotFoundException e) {
-                Toast.makeText(this, "CatalogueActivity pas encore cree", Toast.LENGTH_SHORT).show();
-            }
-        });
+        btnExplorerCatalogueFavoris.setOnClickListener(v ->
+                NavigationHelper.fromMainToCatalogue(FavorisActivity.this, null, null));
     }
 
     private void afficherConfirmationRetrait(int position, ObjetItem favori) {
@@ -106,7 +88,7 @@ public class FavorisActivity extends AppCompatActivity {
                     listeFavoris.remove(position);
                     adapter.notifyDataSetChanged();
                     mettreAJourAffichage();
-                    Toast.makeText(FavorisActivity.this, "Retire des favoris.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(FavorisActivity.this, "Retiré des favoris.", Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Annuler", null)
                 .show();

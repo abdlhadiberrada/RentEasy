@@ -1,6 +1,5 @@
 package com.example.renteasy.activities;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -14,6 +13,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
+import com.example.renteasy.utils.NavigationHelper;
 
 public class ReservationDetailActivity extends AppCompatActivity {
 
@@ -31,7 +31,7 @@ public class ReservationDetailActivity extends AppCompatActivity {
     private ProgressBar progressBarDetail;
 
     private int reservationId = -1;
-    private int proprietaireId = -1;
+    private int proprietaireId = 10;
     private String statutActuel = "En attente";
     private boolean actionEnCours = false;
 
@@ -42,13 +42,13 @@ public class ReservationDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reservation_detail);
 
-        if (getIntent() != null && getIntent().hasExtra("reservationId")) {
-            reservationId = getIntent().getIntExtra("reservationId", -1);
+        if (getIntent() != null) {
+            reservationId = getIntent().getIntExtra("reservationId", getIntent().getIntExtra("idReservation", 104));
         }
 
         if (reservationId <= 0) {
             Toast.makeText(this, "Réservation introuvable (reservationId invalide).", Toast.LENGTH_LONG).show();
-            finish();
+            NavigationHelper.goBack(this);
             return;
         }
 
@@ -78,15 +78,35 @@ public class ReservationDetailActivity extends AppCompatActivity {
         setBoutonsActifs(false);
 
         mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
-            }
-            tvDetailObjet.setText("Objet : Réservation #" + reservationId);
-            tvDetailDates.setText("Dates : --/--/---- -> --/--/----");
-            tvDetailPrix.setText("Prix : -- MAD");
-            tvDetailStatut.setText("Statut : " + statutActuel);
-            tvDetailInterlocuteur.setText("Interlocuteur : -");
+            if (isFinishing() || isDestroyed()) return;
 
+            if (reservationId == 102) {
+                statutActuel = "Acceptée";
+                tvDetailObjet.setText("Objet : Appareil photo Canon EOS R50");
+                tvDetailDates.setText("Dates : 02/12/2026 -> 04/12/2026");
+                tvDetailPrix.setText("Prix : 300 MAD");
+                tvDetailInterlocuteur.setText("Interlocuteur : Khaoula");
+            } else if (reservationId == 103) {
+                statutActuel = "En cours";
+                tvDetailObjet.setText("Objet : Perceuse Bosch");
+                tvDetailDates.setText("Dates : 29/11/2026 -> 01/12/2026");
+                tvDetailPrix.setText("Prix : 240 MAD");
+                tvDetailInterlocuteur.setText("Interlocuteur : Wissal");
+            } else if (reservationId == 104) {
+                statutActuel = "Terminée";
+                tvDetailObjet.setText("Objet : Casque Sony WH-1000XM5");
+                tvDetailDates.setText("Dates : 10/11/2026 -> 12/11/2026");
+                tvDetailPrix.setText("Prix : 210 MAD");
+                tvDetailInterlocuteur.setText("Interlocuteur : Sumayya");
+            } else {
+                statutActuel = "En attente";
+                tvDetailObjet.setText("Objet : Console PlayStation 5 (#" + reservationId + ")");
+                tvDetailDates.setText("Dates : 15/12/2026 -> 18/12/2026");
+                tvDetailPrix.setText("Prix : 480 MAD");
+                tvDetailInterlocuteur.setText("Interlocuteur : Abde El Hadi");
+            }
+
+            tvDetailStatut.setText("Statut : " + statutActuel);
             mettreAJourBoutonsSelonStatut();
             setBoutonsActifs(true);
             progressBarDetail.setVisibility(View.GONE);
@@ -114,9 +134,7 @@ public class ReservationDetailActivity extends AppCompatActivity {
 
     private void configurerActions() {
         btnAnnulerReservation.setOnClickListener(v -> {
-            if (actionEnCours) {
-                return;
-            }
+            if (actionEnCours) return;
             new AlertDialog.Builder(this)
                     .setTitle("Confirmation d'annulation")
                     .setMessage("Confirmer l'annulation de cette réservation ?")
@@ -126,9 +144,7 @@ public class ReservationDetailActivity extends AppCompatActivity {
         });
 
         btnRemiseObjet.setOnClickListener(v -> {
-            if (actionEnCours) {
-                return;
-            }
+            if (actionEnCours) return;
             new AlertDialog.Builder(this)
                     .setTitle("Remise de l'objet")
                     .setMessage("Confirmer la remise de l'objet au locataire (statut En cours) ?")
@@ -138,9 +154,7 @@ public class ReservationDetailActivity extends AppCompatActivity {
         });
 
         btnMarquerTerminee.setOnClickListener(v -> {
-            if (actionEnCours) {
-                return;
-            }
+            if (actionEnCours) return;
             new AlertDialog.Builder(this)
                     .setTitle("Restitution de l'objet")
                     .setMessage("Confirmer la restitution de l'objet et passer au statut Terminée ?")
@@ -150,19 +164,12 @@ public class ReservationDetailActivity extends AppCompatActivity {
         });
 
         btnLaisserAvis.setOnClickListener(v -> {
-            if (actionEnCours) {
-                return;
-            }
-            Intent intent = new Intent(ReservationDetailActivity.this, AddAvisActivity.class);
-            intent.putExtra("reservationId", reservationId);
-            intent.putExtra("proprietaireId", proprietaireId);
-            startActivity(intent);
+            if (actionEnCours) return;
+            NavigationHelper.fromReservationDetailToAddAvis(this, reservationId, proprietaireId);
         });
 
         btnContacter.setOnClickListener(v -> {
-            if (actionEnCours) {
-                return;
-            }
+            if (actionEnCours) return;
             Toast.makeText(this, "Contacter l'interlocuteur...", Toast.LENGTH_SHORT).show();
         });
     }
@@ -173,9 +180,7 @@ public class ReservationDetailActivity extends AppCompatActivity {
         setBoutonsActifs(false);
 
         mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
-            }
+            if (isFinishing() || isDestroyed()) return;
             statutActuel = nouveauStatut;
             tvDetailStatut.setText("Statut : " + statutActuel);
             mettreAJourBoutonsSelonStatut();
