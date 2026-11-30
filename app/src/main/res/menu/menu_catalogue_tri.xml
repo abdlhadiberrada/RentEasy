@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/tri_prix_croissant"
+        android:title="Prix croissant" />
+    <item
+        android:id="@+id/tri_prix_decroissant"
+        android:title="Prix décroissant" />
+    <item
+        android:id="@+id/tri_plus_recents"
+        android:title="Plus récents" />
+    <item
+        android:id="@+id/tri_mieux_notes"
+        android:title="Mieux notés" />
+</menu>

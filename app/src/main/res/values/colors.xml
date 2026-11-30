@@ -1,5 +1,8 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Couleurs principales RentEasy -->
     <color name="re_orange">#F47712</color>
     <color name="re_brown">#3B1F0E</color>
     <color name="re_grey">#8A7060</color>
@@ -7,4 +10,34 @@
     <color name="re_line">#F1DDC9</color>
     <color name="re_green">#2E9E4F</color>
     <color name="re_red">#D93025</color>
+
+    <!-- Couleurs principales supplémentaires -->
+    <color name="orange_primary">#FF6B00</color>
+    <color name="orange_dark">#D95300</color>
+    <color name="orange_light">#FFE8D6</color>
+
+    <!-- Arrière-plans et surfaces -->
+    <color name="bg_cream">#FFF7F0</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="border_soft">#EAD8C8</color>
+    <color name="card_white">#FFFFFF</color>
+    <color name="surface_peach">#F5ECE3</color>
+    <color name="surface_peach_border">#E8D8C8</color>
+
+    <!-- Textes et icônes -->
+    <color name="text_primary">#1E1B18</color>
+    <color name="text_secondary">#6E655F</color>
+    <color name="text_on_orange">#FFFFFF</color>
+    <color name="text_dark">#2D241E</color>
+    <color name="text_muted">#7A6E65</color>
+
+    <!-- États et accents -->
+    <color name="star_gold">#F5A623</color>
+    <color name="status_success">#2E7D32</color>
+    <color name="status_danger">#C62828</color>
+    <color name="status_green">#2E9E5B</color>
+    <color name="status_green_bg">#E6F6EC</color>
+    <color name="status_red">#D9383A</color>
+    <color name="status_red_bg">#FDEAEA</color>
+
 </resources>
