@@ -11,4 +11,4 @@ node_modules/
 # Ignore APKs by default, except the specific release/test APK we place in apk/
 *.apk
 *.aab
-!apk/RentEasy-debug.apk
+!apk/RentEasy.apk
