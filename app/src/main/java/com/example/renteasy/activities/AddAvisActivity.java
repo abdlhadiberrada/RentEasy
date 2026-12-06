@@ -1,75 +1,63 @@
-
 package com.example.renteasy.activities;
-import com.example.renteasy.R;
 
-import android.app.Activity;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RatingBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.HashSet;
-import java.util.Set;
+import androidx.appcompat.app.AppCompatActivity;
 
-public class AddAvisActivity extends Activity {
+import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
+import com.example.renteasy.utils.NavigationHelper;
 
-    private RatingBar ratingBar;
-    private EditText edtComment;
-    private Button btnPublishReview;
+public class AddAvisActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_avis);
 
-        ratingBar = findViewById(R.id.ratingBar);
-        edtComment = findViewById(R.id.edtComment);
-        btnPublishReview = findViewById(R.id.btnPublishReview);
+        TextView btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> NavigationHelper.goBack(this));
 
-        btnPublishReview.setOnClickListener(v -> publishReview());
-    }
+        int reservationId = getIntent().getIntExtra("reservationId", -1);
+        int proprietaireId = getIntent().getIntExtra("proprietaireId", -1);
 
-    private void publishReview() {
+        RatingBar ratingBar = findViewById(R.id.ratingBar);
+        EditText edtComment = findViewById(R.id.edtComment);
+        Button btnPublishReview = findViewById(R.id.btnPublishReview);
 
-        float rating = ratingBar.getRating();
+        if (btnPublishReview != null) {
+            btnPublishReview.setOnClickListener(v -> {
+                int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                        .getInt("userId", -1);
 
-        String comment = edtComment.getText()
-                .toString().trim();
+                float note = ratingBar != null ? ratingBar.getRating() : 0f;
+                String commentaire = edtComment != null ? edtComment.getText().toString().trim() : "";
 
-        if (rating < 1) {
-            Toast.makeText(this,
-                    "Veuillez choisir une note",
-                    Toast.LENGTH_SHORT).show();
-            return;
+                if (note <= 0) {
+                    Toast.makeText(this, "Veuillez choisir une note", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (commentaire.isEmpty()) {
+                    edtComment.setError("Veuillez écrire un commentaire");
+                    edtComment.requestFocus();
+                    return;
+                }
+
+                long id = DatabaseHelper.getInstance(this)
+                        .addAvis(reservationId, currentUserId, proprietaireId, note, commentaire);
+
+                if (id > 0) {
+                    Toast.makeText(this, "Avis publié !", Toast.LENGTH_SHORT).show();
+                    finish();
+                } else {
+                    Toast.makeText(this, "Vous avez déjà laissé un avis pour cette location.", Toast.LENGTH_SHORT).show();
+                }
+            });
         }
-
-        if (comment.isEmpty()) {
-            edtComment.setError("Commentaire obligatoire");
-            edtComment.requestFocus();
-            return;
-        }
-
-        SharedPreferences preferences =
-                getSharedPreferences("RentEasyReviews", MODE_PRIVATE);
-
-        Set<String> reviews = new HashSet<>(
-                preferences.getStringSet("reviews", new HashSet<>())
-        );
-
-        String review = rating + "|" + comment;
-
-        reviews.add(review);
-
-        preferences.edit()
-                .putStringSet("reviews", reviews)
-                .apply();
-
-        Toast.makeText(this,
-                "Votre avis a été ajouté avec succès",
-                Toast.LENGTH_SHORT).show();
-
-        finish();
     }
 }

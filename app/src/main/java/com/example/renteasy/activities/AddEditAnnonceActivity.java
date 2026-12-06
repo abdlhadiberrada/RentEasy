@@ -24,8 +24,10 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.Annonce;
-import com.example.renteasy.utils.LocalDataStore;
+import com.example.renteasy.utils.ImageStorageHelper;
+import com.example.renteasy.utils.NavigationHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -43,7 +45,6 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
     private Uri selectedImageUri = null;
     private Uri tempCameraUri = null;
 
-    // 1. Lanceur Galerie (OpenDocument garde la permission d'affichage sur les autres écrans)
     private final ActivityResultLauncher<String[]> galleryLauncher =
             registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) {
@@ -58,7 +59,6 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
                 }
             });
 
-    // 2. Lanceur Caméra haute résolution
     private final ActivityResultLauncher<Uri> cameraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
                 if (success && tempCameraUri != null) {
@@ -67,7 +67,6 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
                 }
             });
 
-    // 3. Demande de permission Caméra
     private final ActivityResultLauncher<String> cameraPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
@@ -113,6 +112,7 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
                 "Sport",
                 "Maison",
                 "Gaming",
+                "Photo",
                 "Événementiel"
         };
         ArrayAdapter<String> catAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, categories);
@@ -130,7 +130,7 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
                 tvHeader.setText("Modifier l'annonce");
                 btnPublier.setText("Enregistrer les modifications");
                 objetId = getIntent().getIntExtra("objetId", -1);
-                Annonce annonceToEdit = LocalDataStore.getInstance().getAnnonceById(objetId);
+                Annonce annonceToEdit = DatabaseHelper.getInstance(this).getAnnonceById(objetId);
                 if (annonceToEdit != null) {
                     etTitre.setText(annonceToEdit.getTitre());
                     etPrixJour.setText(String.valueOf((int) annonceToEdit.getPrixParJour()));
@@ -216,6 +216,14 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
     }
 
     private void validateAndSubmit() {
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
+        if (currentUserId <= 0) {
+            Toast.makeText(this, "Veuillez vous connecter pour publier une annonce.", Toast.LENGTH_SHORT).show();
+            NavigationHelper.fromMainToLogin(this);
+            return;
+        }
+
         String titre = etTitre.getText().toString().trim();
         String categorie = spinnerCategorie.getSelectedItem().toString();
         String prixStr = etPrixJour.getText().toString().trim();
@@ -236,6 +244,10 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
             etPrixJour.setError("Le prix par jour est obligatoire");
             return;
         }
+        if (TextUtils.isEmpty(ville)) {
+            etVille.setError("La ville est obligatoire");
+            return;
+        }
         if (TextUtils.isEmpty(description)) {
             etDescription.setError("La description est obligatoire");
             return;
@@ -243,17 +255,14 @@ public class AddEditAnnonceActivity extends AppCompatActivity {
 
         double prix = Double.parseDouble(prixStr);
         double caution = TextUtils.isEmpty(cautionStr) ? 0 : Double.parseDouble(cautionStr);
-        String photoUriStr = selectedImageUri != null ? selectedImageUri.toString() : "";
+        String savedPhotoPath = ImageStorageHelper.saveImagePermanently(this, selectedImageUri, "obj");
 
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
         if ("EDIT".equals(mode) && objetId != -1) {
-            LocalDataStore.getInstance().updateAnnonce(
-                    objetId, titre, description, categorie, etat, prix, caution, ville, photoUriStr
-            );
+            db.updateAnnonce(objetId, titre, description, categorie, etat, prix, caution, ville, savedPhotoPath);
             Toast.makeText(this, "Annonce mise à jour !", Toast.LENGTH_SHORT).show();
         } else {
-            LocalDataStore.getInstance().addAnnonce(
-                    titre, description, categorie, etat, prix, caution, ville, photoUriStr
-            );
+            db.addAnnonce(currentUserId, titre, description, categorie, etat, prix, caution, ville, savedPhotoPath);
             Toast.makeText(this, "Annonce publiée !", Toast.LENGTH_SHORT).show();
         }
         finish();

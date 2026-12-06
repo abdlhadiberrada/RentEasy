@@ -1,12 +1,12 @@
 package com.example.renteasy.activities;
 
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.ProgressBar;
 import android.widget.RatingBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -14,169 +14,163 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.Annonce;
-import com.example.renteasy.utils.LocalDataStore;
+import com.example.renteasy.models.Avis;
+import com.example.renteasy.models.PeriodeIndisponible;
 import com.example.renteasy.utils.NavigationHelper;
+
+import java.util.List;
+import java.util.Locale;
 
 public class ObjetDetailActivity extends AppCompatActivity {
 
-    private ProgressBar progressBarDetail;
-    private ImageView imgDetailObjet;
-    private ImageButton btnDetailFavori;
-    private TextView tvDetailTitre;
-    private RatingBar ratingDetailObjet;
-    private TextView tvDetailNoteTexte;
-    private TextView tvDetailPrix;
-    private TextView tvDetailEtat;
-    private TextView tvDetailVille;
-    private TextView tvDetailCaution;
-    private TextView tvDetailDescription;
-    private TextView tvDetailProprietaireNom;
-    private TextView tvDetailProprietaireNote;
-    private Button btnDetailContacter;
-    private TextView tvDetailDisponibilites;
-    private TextView tvDetailApercuAvis;
-    private Button btnDetailReserver;
-
-    private int objetId = 1;
-    private int proprietaireId = 10;
-    private boolean estFavori = false;
+    private int objetId = -1;
+    private Annonce annonce;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_objet_detail);
 
-        recupererExtras();
-        initialiserVues();
-        chargerDetails();
-        configurerEvenements();
-    }
-
-    private void recupererExtras() {
-        if (getIntent() != null) {
-            objetId = getIntent().getIntExtra("objetId", 1);
+        objetId = getIntent().getIntExtra("objetId", -1);
+        if (objetId <= 0) {
+            Toast.makeText(this, "Objet introuvable", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
+
+        chargerDetailsDepuisSQLite();
     }
 
-    private void initialiserVues() {
-        progressBarDetail = findViewById(R.id.progressBarDetail);
-        imgDetailObjet = findViewById(R.id.imgDetailObjet);
-        btnDetailFavori = findViewById(R.id.btnDetailFavori);
-        tvDetailTitre = findViewById(R.id.tvDetailTitre);
-        ratingDetailObjet = findViewById(R.id.ratingDetailObjet);
-        tvDetailNoteTexte = findViewById(R.id.tvDetailNoteTexte);
-        tvDetailPrix = findViewById(R.id.tvDetailPrix);
-        tvDetailEtat = findViewById(R.id.tvDetailEtat);
-        tvDetailVille = findViewById(R.id.tvDetailVille);
-        tvDetailCaution = findViewById(R.id.tvDetailCaution);
-        tvDetailDescription = findViewById(R.id.tvDetailDescription);
-        tvDetailProprietaireNom = findViewById(R.id.tvDetailProprietaireNom);
-        tvDetailProprietaireNote = findViewById(R.id.tvDetailProprietaireNote);
-        btnDetailContacter = findViewById(R.id.btnDetailContacter);
-        tvDetailDisponibilites = findViewById(R.id.tvDetailDisponibilites);
-        tvDetailApercuAvis = findViewById(R.id.tvDetailApercuAvis);
-        btnDetailReserver = findViewById(R.id.btnDetailReserver);
-    }
+    private void chargerDetailsDepuisSQLite() {
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        annonce = db.getAnnonceById(objetId);
+        if (annonce == null) {
+            Toast.makeText(this, "Annonce supprimée ou introuvable", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-    private void chargerDetails() {
-        progressBarDetail.setVisibility(View.VISIBLE);
+        DatabaseHelper.UserRecord proprietaire = db.getUserById(annonce.getProprietaireId());
+        String propNom = proprietaire != null ? proprietaire.nom : "Propriétaire #" + annonce.getProprietaireId();
+        String propTel = proprietaire != null ? proprietaire.telephone : "";
+        double noteMoyenne = db.getAverageRatingForOwner(annonce.getProprietaireId());
+        List<Avis> avisList = db.getAvisForOwner(annonce.getProprietaireId());
 
-        Annonce annonce = LocalDataStore.getInstance().getAnnonceById(objetId);
+        ImageView imgDetailObjet = findViewById(R.id.imgDetailObjet);
+        ImageButton btnDetailFavori = findViewById(R.id.btnDetailFavori);
+        TextView tvDetailTitre = findViewById(R.id.tvDetailTitre);
+        RatingBar ratingDetailObjet = findViewById(R.id.ratingDetailObjet);
+        TextView tvDetailNoteTexte = findViewById(R.id.tvDetailNoteTexte);
+        TextView tvDetailPrix = findViewById(R.id.tvDetailPrix);
+        TextView tvDetailEtat = findViewById(R.id.tvDetailEtat);
+        TextView tvDetailVille = findViewById(R.id.tvDetailVille);
+        TextView tvDetailCaution = findViewById(R.id.tvDetailCaution);
+        TextView tvDetailDescription = findViewById(R.id.tvDetailDescription);
+        TextView tvDetailProprietaireNom = findViewById(R.id.tvDetailProprietaireNom);
+        TextView tvDetailProprietaireNote = findViewById(R.id.tvDetailProprietaireNote);
+        Button btnDetailContacter = findViewById(R.id.btnDetailContacter);
+        TextView tvDetailDisponibilites = findViewById(R.id.tvDetailDisponibilites);
+        TextView tvDetailApercuAvis = findViewById(R.id.tvDetailApercuAvis);
+        Button btnDetailReserver = findViewById(R.id.btnDetailReserver);
 
-        if (annonce != null) {
-            tvDetailTitre.setText(annonce.getTitre());
-            tvDetailPrix.setText(String.format("%.0f MAD / jour", annonce.getPrixParJour()));
-            tvDetailEtat.setText("État : " + annonce.getEtat());
-            tvDetailVille.setText("Ville : " + annonce.getVille());
-            tvDetailCaution.setText(String.format("Caution : %.0f MAD", annonce.getCaution()));
-            tvDetailDescription.setText(annonce.getDescription());
+        if (imgDetailObjet != null && annonce.getPhotoUrl() != null && !annonce.getPhotoUrl().isEmpty()) {
+            imgDetailObjet.setImageURI(Uri.parse(annonce.getPhotoUrl()));
+        }
+        if (tvDetailTitre != null) tvDetailTitre.setText(annonce.getTitre());
+        if (ratingDetailObjet != null) ratingDetailObjet.setRating((float) noteMoyenne);
+        if (tvDetailNoteTexte != null) {
+            tvDetailNoteTexte.setText(String.format(Locale.FRANCE, "%.1f (%d avis)", noteMoyenne, avisList.size()));
+        }
+        if (tvDetailPrix != null) {
+            tvDetailPrix.setText(String.format(Locale.FRANCE, "%.0f MAD / jour", annonce.getPrixParJour()));
+        }
+        if (tvDetailEtat != null) tvDetailEtat.setText("État : " + annonce.getEtat());
+        if (tvDetailVille != null) tvDetailVille.setText("Ville : " + annonce.getVille());
+        if (tvDetailCaution != null) {
+            tvDetailCaution.setText(String.format(Locale.FRANCE, "Caution : %.0f MAD", annonce.getCaution()));
+        }
+        if (tvDetailDescription != null) tvDetailDescription.setText(annonce.getDescription());
 
-            if (annonce.getPhotoUrl() != null && !annonce.getPhotoUrl().isEmpty()) {
-                imgDetailObjet.setImageURI(Uri.parse(annonce.getPhotoUrl()));
+        if (tvDetailProprietaireNom != null) tvDetailProprietaireNom.setText(propNom);
+        if (tvDetailProprietaireNote != null) {
+            tvDetailProprietaireNote.setText(String.format(Locale.FRANCE, "Note : ★ %.1f • Voir le profil", noteMoyenne));
+            tvDetailProprietaireNote.setOnClickListener(v ->
+                    NavigationHelper.fromObjetDetailToProfile(this, annonce.getProprietaireId()));
+        }
+
+        if (btnDetailContacter != null) {
+            btnDetailContacter.setOnClickListener(v -> {
+                if (!propTel.isEmpty()) {
+                    Intent dial = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + propTel));
+                    startActivity(dial);
+                } else {
+                    Toast.makeText(this, "Numéro indisponible", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        // Périodes indisponibles depuis SQLite
+        if (tvDetailDisponibilites != null) {
+            List<PeriodeIndisponible> periodes = db.getPeriodesForObjet(objetId);
+            if (periodes.isEmpty()) {
+                tvDetailDisponibilites.setText("Disponible — Aucune date réservée pour le moment.");
             } else {
-                chargerImageParDefaut();
+                StringBuilder sb = new StringBuilder("Dates indisponibles :\n");
+                for (PeriodeIndisponible p : periodes) {
+                    sb.append("• Du ").append(p.getDateDebut())
+                            .append(" au ").append(p.getDateFin())
+                            .append(" (").append(p.getMotif()).append(")\n");
+                }
+                tvDetailDisponibilites.setText(sb.toString().trim());
             }
-        } else {
-            tvDetailTitre.setText("Console PlayStation 5 (ID #" + objetId + ")");
-            tvDetailPrix.setText("120 MAD / jour");
-            tvDetailEtat.setText("État : Très bon état");
-            tvDetailVille.setText("Ville : Marrakech");
-            tvDetailCaution.setText("Caution : 1000 MAD");
-            tvDetailDescription.setText("Console PS5 en excellent état, fournie avec 2 manettes et câbles d'alimentation/HDMI.");
-            chargerImageParDefaut();
         }
 
-        ratingDetailObjet.setRating(4.8f);
-        tvDetailNoteTexte.setText("4.8 (12 avis)");
-
-        proprietaireId = 10;
-        tvDetailProprietaireNom.setText("Abde El Hadi");
-        tvDetailProprietaireNote.setText("Note : ★ 4.9 - Voir le profil");
-
-        tvDetailDisponibilites.setText("Jours libres disponibles - Indisponible du 10/12 au 12/12 (réservé/bloqué)");
-        tvDetailApercuAvis.setText("\"Matériel impeccable et remise ponctuelle.\" - Yassine (5/5)");
-
-        mettreAJourIconeFavori();
-        progressBarDetail.setVisibility(View.GONE);
-    }
-
-    private void chargerImageParDefaut() {
-        int imageRes;
-        switch (objetId) {
-            case 2:
-                imageRes = R.drawable.canon_eos;
-                break;
-            case 3:
-                imageRes = R.drawable.perceuse;
-                break;
-            case 4:
-                imageRes = R.drawable.casque;
-                break;
-            default:
-                imageRes = R.drawable.ps5;
-                break;
-        }
-        imgDetailObjet.setImageResource(imageRes);
-    }
-
-    private void mettreAJourIconeFavori() {
-        if (estFavori) {
-            btnDetailFavori.setImageResource(android.R.drawable.btn_star_big_on);
-        } else {
-            btnDetailFavori.setImageResource(android.R.drawable.btn_star_big_off);
-        }
-    }
-
-    private void configurerEvenements() {
-        btnDetailFavori.setOnClickListener(v -> {
-            if (!NavigationHelper.isUserLoggedIn(this)) {
-                Toast.makeText(this, "Connexion requise : Ajouter aux favoris", Toast.LENGTH_SHORT).show();
-                NavigationHelper.fromMainToLogin(this);
-                return;
+        // Aperçu des avis récents depuis SQLite
+        if (tvDetailApercuAvis != null) {
+            if (avisList.isEmpty()) {
+                tvDetailApercuAvis.setText("Aucun avis pour le moment.");
+            } else {
+                Avis dernier = avisList.get(0);
+                tvDetailApercuAvis.setText(String.format(Locale.FRANCE,
+                        "★ %.1f — %s : « %s »\n(Appuyez pour voir tous les avis)",
+                        dernier.rating, dernier.author, dernier.comment));
             }
-            estFavori = !estFavori;
-            mettreAJourIconeFavori();
-            Toast.makeText(
-                    this,
-                    estFavori ? "Ajouté aux favoris" : "Retiré des favoris",
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
+            tvDetailApercuAvis.setOnClickListener(v ->
+                    NavigationHelper.fromProfileToAvisList(this, annonce.getProprietaireId()));
+        }
 
-        View.OnClickListener clicProprietaire = v ->
-                NavigationHelper.fromObjetDetailToProfile(this, proprietaireId);
-        tvDetailProprietaireNom.setOnClickListener(clicProprietaire);
-        tvDetailProprietaireNote.setOnClickListener(clicProprietaire);
+        final int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
 
-        tvDetailApercuAvis.setOnClickListener(v ->
-                NavigationHelper.fromProfileToAvisList(this, proprietaireId));
+        // Favoris (RG-06)
+        if (btnDetailFavori != null) {
+            if (currentUserId > 0 && db.isFavori(currentUserId, objetId)) {
+                btnDetailFavori.setImageResource(android.R.drawable.btn_star_big_on);
+            }
+            btnDetailFavori.setOnClickListener(v -> {
+                if (currentUserId <= 0) {
+                    Toast.makeText(this, "Connectez-vous pour gérer vos favoris", Toast.LENGTH_SHORT).show();
+                    NavigationHelper.fromMainToLogin(this);
+                    return;
+                }
+                boolean added = db.toggleFavori(currentUserId, objetId);
+                btnDetailFavori.setImageResource(added
+                        ? android.R.drawable.btn_star_big_on
+                        : android.R.drawable.btn_star_big_off);
+                Toast.makeText(this, added ? "Ajouté aux favoris" : "Retiré des favoris", Toast.LENGTH_SHORT).show();
+            });
+        }
 
-        btnDetailContacter.setOnClickListener(v ->
-                Toast.makeText(this, "Contact avec le propriétaire", Toast.LENGTH_SHORT).show()
-        );
-
-        btnDetailReserver.setOnClickListener(v ->
-                NavigationHelper.fromObjetDetailToReservation(this, objetId));
+        // Bouton Réserver (RG-01)
+        if (btnDetailReserver != null) {
+            if (currentUserId == annonce.getProprietaireId()) {
+                btnDetailReserver.setVisibility(View.GONE);
+            } else {
+                btnDetailReserver.setOnClickListener(v ->
+                        NavigationHelper.fromObjetDetailToReservation(this, annonce.getId()));
+            }
+        }
     }
 }

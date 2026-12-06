@@ -1,6 +1,7 @@
 package com.example.renteasy.adapters;
 
 import android.content.Context;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -44,10 +45,17 @@ public class ObjetAdapter extends ArrayAdapter<ObjetItem> {
             tvPrix.setText((int) objet.getPrixParJour() + " MAD / jour");
             ratingNote.setRating((float) objet.getNoteMoyenne());
 
-            if (objet.getImageResId() != 0) {
+            String photoUrl = objet.getPhotoUrl();
+            if (photoUrl != null && !photoUrl.isEmpty()) {
+                try {
+                    imgObjet.setImageURI(Uri.parse(photoUrl));
+                } catch (Exception e) {
+                    imgObjet.setImageResource(android.R.drawable.ic_menu_gallery);
+                }
+            } else if (objet.getImageResId() != 0) {
                 imgObjet.setImageResource(objet.getImageResId());
             } else {
-                imgObjet.setImageDrawable(null);
+                imgObjet.setImageResource(android.R.drawable.ic_menu_gallery);
             }
         }
 

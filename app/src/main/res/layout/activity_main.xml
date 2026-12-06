@@ -3,119 +3,146 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_cream">
+    android:background="#FFF8F3"
+    android:fitsSystemWindows="true">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNavMain"
+        android:clipToPadding="false"
         android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:paddingHorizontal="20dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="24dp">
 
+            <!-- Brand Header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
+                <ImageView
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Logo"
+                    android:src="@drawable/ic_logo" />
+
                 <TextView
                     android:id="@+id/tvBrandLogo"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:layout_weight="1"
                     android:text="Renteasy"
-                    android:textColor="@color/text_dark"
-                    android:textSize="24sp"
+                    android:textColor="#FF6B00"
+                    android:textSize="22sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnHeaderLogin"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_input_rounded"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp"
+                    android:background="@drawable/bg_peach_box"
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="8dp"
                     android:text="Se connecter"
-                    android:textColor="@color/orange_primary"
+                    android:textColor="#2D1B10"
                     android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Search Bar -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_input_rounded"
+                android:layout_height="50dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_peach_box"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="14dp">
+
+                <ImageButton
+                    android:id="@+id/btnSearchMain"
+                    android:layout_width="28dp"
+                    android:layout_height="28dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Rechercher"
+                    android:src="@android:drawable/ic_menu_search"
+                    app:tint="#8A7060" />
 
                 <EditText
                     android:id="@+id/etSearchMain"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:background="@null"
                     android:hint="Rechercher un objet..."
                     android:imeOptions="actionSearch"
                     android:inputType="text"
-                    android:textColor="@color/text_dark"
-                    android:textColorHint="@color/text_muted"
+                    android:textColor="#2D1B10"
+                    android:textColorHint="#8A7060"
                     android:textSize="14sp" />
-
-                <ImageButton
-                    android:id="@+id/btnSearchMain"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Rechercher"
-                    android:src="@android:drawable/ic_menu_search"
-                    app:tint="@color/orange_primary" />
             </LinearLayout>
 
+            <!-- Clean Minimal Hero Banner -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_button_orange"
-                android:orientation="vertical"
-                android:padding="18dp">
+                android:background="@drawable/bg_hero_gradient"
+                android:elevation="2dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingVertical="18dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Louez malin !"
-                    android:textColor="@color/card_white"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Économisez et profitez plus"
-                    android:textColor="@color/card_white"
-                    android:textSize="13sp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Louez. Profitez. Recommencez !"
+                        android:textColor="#FFFFFF"
+                        android:textSize="19sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Trouvez tout ce dont vous avez besoin près de chez vous."
+                        android:textColor="#FFF3E6"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/btnDecouvrir"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     android:background="@drawable/bg_card_rounded"
                     android:paddingHorizontal="14dp"
-                    android:paddingVertical="6dp"
-                    android:text="Découvrir →"
-                    android:textColor="@color/text_dark"
-                    android:textSize="13sp"
+                    android:paddingVertical="8dp"
+                    android:text="Découvrir  →"
+                    android:textColor="#2D1B10"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Quick Shortcuts (Icônes vectorielles sans émoji) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,34 +152,41 @@
                 <TextView
                     android:id="@+id/btnQuickMesAnnonces"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card_rounded"
-                    android:gravity="center"
-                    android:text="📦 Mes annonces"
-                    android:textColor="@color/text_dark"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableStart="@drawable/ic_mes_annonces"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="14dp"
+                    android:text="Mes annonces"
+                    android:textColor="#2D1B10"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/btnQuickDemandesRecues"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_card_rounded"
-                    android:gravity="center"
-                    android:text="📩 Demandes reçues"
-                    android:textColor="@color/text_dark"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableStart="@drawable/ic_demandes_recues"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:text="Demandes reçues"
+                    android:textColor="#2D1B10"
                     android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Categories Section -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -161,7 +195,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Catégories"
-                    android:textColor="@color/text_dark"
+                    android:textColor="#2D1B10"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -169,74 +203,94 @@
                     android:id="@+id/tvVoirToutCategories"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Voir tout >"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp" />
+                    android:paddingVertical="4dp"
+                    android:paddingStart="8dp"
+                    android:text="Voir tout ›"
+                    android:textColor="#FF6B00"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/catElectronique"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginEnd="6dp"
+                    android:layout_height="76dp"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_input_rounded"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableTop="@drawable/ic_cat_electronique"
+                    android:drawablePadding="6dp"
                     android:gravity="center"
-                    android:text="💻\nÉlectronique"
-                    android:textColor="@color/text_dark"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="10dp"
+                    android:text="Électronique"
+                    android:textColor="#2D1B10"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/catOutils"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_height="76dp"
+                    android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_input_rounded"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableTop="@drawable/ic_cat_outils"
+                    android:drawablePadding="6dp"
                     android:gravity="center"
-                    android:text="🛠️\nOutils"
-                    android:textColor="@color/text_dark"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="10dp"
+                    android:text="Outils"
+                    android:textColor="#2D1B10"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/catSport"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginHorizontal="3dp"
+                    android:layout_height="76dp"
+                    android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_input_rounded"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableTop="@drawable/ic_cat_sport"
+                    android:drawablePadding="6dp"
                     android:gravity="center"
-                    android:text="⚽\nSport"
-                    android:textColor="@color/text_dark"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="10dp"
+                    android:text="Sport"
+                    android:textColor="#2D1B10"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/catGaming"
                     android:layout_width="0dp"
-                    android:layout_height="56dp"
-                    android:layout_marginStart="6dp"
+                    android:layout_height="76dp"
+                    android:layout_marginStart="5dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_input_rounded"
+                    android:background="@drawable/bg_peach_box"
+                    android:drawableTop="@drawable/ic_cat_gaming"
+                    android:drawablePadding="6dp"
                     android:gravity="center"
-                    android:text="🎮\nGaming"
-                    android:textColor="@color/text_dark"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="10dp"
+                    android:text="Gaming"
+                    android:textColor="#2D1B10"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- Objets populaires -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -245,7 +299,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="Objets populaires"
-                    android:textColor="@color/text_dark"
+                    android:textColor="#2D1B10"
                     android:textSize="17sp"
                     android:textStyle="bold" />
 
@@ -253,9 +307,12 @@
                     android:id="@+id/tvVoirToutObjets"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Voir tout >"
-                    android:textColor="@color/text_muted"
-                    android:textSize="13sp" />
+                    android:paddingVertical="4dp"
+                    android:paddingStart="8dp"
+                    android:text="Voir tout ›"
+                    android:textColor="#FF6B00"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <LinearLayout
@@ -268,13 +325,14 @@
         </LinearLayout>
     </ScrollView>
 
+    <!-- Bottom Navigation (Icônes vectorielles + marges équilibrées) -->
     <LinearLayout
         android:id="@+id/bottomNavMain"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="70dp"
         android:layout_alignParentBottom="true"
-        android:background="@color/card_white"
-        android:elevation="8dp"
+        android:background="#FFFDFB"
+        android:elevation="12dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
@@ -284,9 +342,13 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:drawableTop="@drawable/ic_home"
+            android:drawablePadding="2dp"
             android:gravity="center"
-            android:text="🏠\nAccueil"
-            android:textColor="@color/orange_primary"
+            android:paddingTop="10dp"
+            android:paddingBottom="8dp"
+            android:text="Accueil"
+            android:textColor="#FF6B00"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -295,20 +357,26 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:drawableTop="@drawable/ic_favorite_outline"
+            android:drawablePadding="2dp"
             android:gravity="center"
-            android:text="♡\nFavoris"
-            android:textColor="@color/text_muted"
+            android:paddingTop="10dp"
+            android:paddingBottom="8dp"
+            android:text="Favoris"
+            android:textColor="#6E655F"
             android:textSize="11sp" />
 
         <TextView
             android:id="@+id/navPublier"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_button_orange"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_marginHorizontal="6dp"
+            android:background="@drawable/bg_circle_orange"
+            android:elevation="4dp"
             android:gravity="center"
             android:text="+"
-            android:textColor="@color/card_white"
-            android:textSize="24sp"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
@@ -316,9 +384,13 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:drawableTop="@drawable/ic_locations"
+            android:drawablePadding="2dp"
             android:gravity="center"
-            android:text="📋\nLocations"
-            android:textColor="@color/text_muted"
+            android:paddingTop="10dp"
+            android:paddingBottom="8dp"
+            android:text="Locations"
+            android:textColor="#6E655F"
             android:textSize="11sp" />
 
         <TextView
@@ -326,9 +398,13 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
+            android:drawableTop="@drawable/ic_profile"
+            android:drawablePadding="2dp"
             android:gravity="center"
-            android:text="👤\nProfil"
-            android:textColor="@color/text_muted"
+            android:paddingTop="10dp"
+            android:paddingBottom="8dp"
+            android:text="Profil"
+            android:textColor="#6E655F"
             android:textSize="11sp" />
     </LinearLayout>
 

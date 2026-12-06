@@ -8,11 +8,12 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="24dp">
 
         <ImageView
-            android:layout_width="120dp"
-            android:layout_height="120dp"
+            android:layout_width="116dp"
+            android:layout_height="116dp"
             android:contentDescription="Logo RentEasy"
             android:src="@drawable/ic_logo" />
 
@@ -26,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Rent"
-                android:textColor="@color/re_brown"
+                android:textColor="#3B1F0E"
                 android:textSize="40sp"
                 android:textStyle="bold" />
 
@@ -34,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="easy"
-                android:textColor="@color/re_orange"
+                android:textColor="#FF6B00"
                 android:textSize="40sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -44,15 +45,15 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="Louez • Utilisez • Retournez"
-            android:textColor="@color/re_brown"
+            android:textColor="#3B1F0E"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <ProgressBar
-        android:layout_width="32dp"
-        android:layout_height="32dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="70dp"
-        android:indeterminateTint="#FFFFFF" />
+        android:layout_marginBottom="64dp"
+        android:indeterminateTint="#3B1F0E" />
 </FrameLayout>

@@ -2,20 +2,24 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/re_bg_screen"
+    android:background="#FFF8F3"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:paddingHorizontal="20dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp">
 
+        <!-- Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -23,10 +27,12 @@
                 android:id="@+id/btnBack"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:background="@drawable/bg_card_mockup"
                 android:gravity="center"
                 android:text="←"
-                android:textColor="@color/re_brown"
-                android:textSize="26sp" />
+                android:textColor="#2D1B10"
+                android:textSize="20sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="0dp"
@@ -34,7 +40,7 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:text="Mon profil"
-                android:textColor="@color/re_brown"
+                android:textColor="#2D1B10"
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
@@ -43,13 +49,13 @@
                 android:layout_height="40dp" />
         </LinearLayout>
 
+        <!-- Avatar & Identity -->
         <ImageView
             android:id="@+id/imgPhoto"
-            android:layout_width="110dp"
-            android:layout_height="110dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/re_bg_circle_light"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_peach_box"
             android:clipToOutline="true"
             android:contentDescription="Photo de profil"
             android:scaleType="centerCrop"
@@ -57,106 +63,144 @@
 
         <TextView
             android:id="@+id/txtProfileName"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:gravity="center"
             android:text="Nom utilisateur"
-            android:textColor="@color/re_brown"
-            android:textSize="22sp"
+            android:textColor="#2D1B10"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/txtProfileEmail"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:gravity="center"
             android:text="email@example.com"
-            android:textColor="@color/re_grey"
-            android:textSize="14sp" />
+            android:textColor="#6E655F"
+            android:textSize="13sp" />
 
+        <!-- Rating Pill -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_peach_box"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="6dp">
+
+            <RatingBar
+                android:id="@+id/ratingProfile"
+                style="?android:attr/ratingBarStyleSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:isIndicator="true"
+                android:numStars="5"
+                android:progressBackgroundTint="#E0C9B6"
+                android:progressTint="#FF6B00"
+                android:secondaryProgressTint="#FF6B00"
+                android:stepSize="0.1" />
+
+            <TextView
+                android:id="@+id/txtRating"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="0.0 / 5 (0 avis)"
+                android:textColor="#FF6B00"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Info Card (Icônes vectorielles sans émoji) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:background="@drawable/re_bg_card"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_card_mockup"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="4dp">
 
             <TextView
                 android:id="@+id/txtProfilePhone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:text="📞  Téléphone : -"
-                android:textColor="@color/re_brown"
-                android:textSize="15sp" />
+                android:drawableStart="@drawable/ic_phone"
+                android:drawablePadding="12dp"
+                android:gravity="center_vertical"
+                android:paddingVertical="14dp"
+                android:text="Téléphone : -"
+                android:textColor="#2D1B10"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#F1DFD0" />
 
             <TextView
                 android:id="@+id/txtProfileCity"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:text="📍  Ville : -"
-                android:textColor="@color/re_brown"
-                android:textSize="15sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:drawableStart="@drawable/ic_location"
+                android:drawablePadding="12dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="10dp">
-
-                <RatingBar
-                    android:id="@+id/ratingProfile"
-                    style="?android:attr/ratingBarStyleSmall"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:isIndicator="true"
-                    android:numStars="5"
-                    android:progressTint="#F47712"
-                    android:secondaryProgressTint="#00000000"
-                    android:stepSize="0.1" />
-
-                <TextView
-                    android:id="@+id/txtRating"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="0.0 / 5 (0 avis)"
-                    android:textColor="@color/re_orange"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:paddingVertical="14dp"
+                android:text="Ville : -"
+                android:textColor="#2D1B10"
+                android:textSize="15sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
+        <!-- Voir les avis (Icône étoile orange + flèche propre) -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnReviews"
-            style="@style/RE.Button"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="22dp"
-            android:text="Voir les avis" />
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_card_mockup"
+            android:drawableStart="@drawable/ic_star_orange"
+            android:drawablePadding="12dp"
+            android:gravity="center_vertical|start"
+            android:paddingHorizontal="16dp"
+            android:text="Voir les avis"
+            android:textAllCaps="false"
+            android:textColor="#2D1B10"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
+        <!-- Modifier mon profil -->
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnEditProfile"
-            style="@style/RE.Button"
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="12dp"
-            android:text="Modifier mon profil" />
+            android:background="@drawable/bg_button_orange"
+            android:text="Modifier mon profil"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
+        <!-- Déconnexion (Icône vectorielle rouge sans émoji) -->
         <TextView
             android:id="@+id/btnLogout"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:padding="16dp"
-            android:text="Se déconnecter"
-            android:textColor="@color/re_brown"
-            android:textSize="14sp" />
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_card_mockup"
+            android:drawableStart="@drawable/ic_logout"
+            android:drawablePadding="10dp"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="16dp"
+            android:text="Déconnexion"
+            android:textColor="#D93025"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
 </ScrollView>

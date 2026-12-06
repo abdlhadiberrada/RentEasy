@@ -3,61 +3,121 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#FFFBF7"
+    android:clipToPadding="false"
     android:fillViewport="true"
-    android:padding="16dp">
+    android:padding="18dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
+        <!-- Header -->
         <TextView
-            android:id="@+id/tvDetailObjet"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Objet : -"
+            android:layout_marginBottom="4dp"
+            android:text="Détail de la réservation"
             android:textColor="#111827"
-            android:textSize="20sp"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvDetailDates"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Dates : -"
-            android:textColor="#4B5563"
-            android:textSize="15sp" />
-
-        <TextView
-            android:id="@+id/tvDetailPrix"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Prix : -"
-            android:textColor="#EA580C"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvDetailStatut"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:text="Statut : -"
-            android:textColor="#111827"
-            android:textSize="15sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvDetailInterlocuteur"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
-            android:text="Interlocuteur : -"
-            android:textColor="#4B5563"
-            android:textSize="15sp" />
+            android:text="Suivi et gestion de votre location"
+            android:textColor="#6B7280"
+            android:textSize="13sp" />
+
+        <!-- Main Summary Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_card_elevated"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:id="@+id/tvDetailStatut"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_badge_orange"
+                android:paddingStart="12dp"
+                android:paddingTop="5dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="5dp"
+                android:text="Statut : -"
+                android:textColor="#EA580C"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDetailObjet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="Objet : -"
+                android:textColor="#111827"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="10dp"
+                android:background="#F3F4F6" />
+
+            <TextView
+                android:id="@+id/tvDetailDates"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:text="Dates : -"
+                android:textColor="#4B5563"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvDetailPrix"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Prix : -"
+                android:textColor="#EA580C"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Interlocutor Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/bg_card_elevated"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:text="Participant"
+                android:textColor="#6B7280"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDetailInterlocuteur"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Interlocuteur : -"
+                android:textColor="#111827"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <ProgressBar
             android:id="@+id/progressBarDetail"
@@ -65,52 +125,72 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginBottom="12dp"
+            android:indeterminateTint="#F97316"
             android:visibility="gone" />
 
-        <Button
-            android:id="@+id/btnAnnulerReservation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="#FEE2E2"
-            android:text="Annuler"
-            android:textColor="#B91C1C" />
-
-        <Button
+        <!-- Primary Workflow Actions -->
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnRemiseObjet"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_height="52dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_badge_orange"
             android:backgroundTint="#F97316"
-            android:text="Remise"
-            android:textColor="#FFFFFF" />
+            android:text="Confirmer la remise de l'objet"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnMarquerTerminee"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_height="52dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_badge_orange"
             android:backgroundTint="#F97316"
-            android:text="Terminée"
-            android:textColor="#FFFFFF" />
+            android:text="Marquer comme terminée"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLaisserAvis"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="#FFEDD5"
-            android:text="Laisser un avis"
-            android:textColor="#EA580C" />
+            android:layout_height="52dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_badge_orange"
+            android:backgroundTint="#F97316"
+            android:text="★  Laisser un avis"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
-        <Button
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnContacter"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="#FFFFFF"
-            android:text="Contacter"
-            android:textColor="#111827" />
+            android:layout_height="50dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_button_outline"
+            android:text="Appeler / Contacter"
+            android:textAllCaps="false"
+            android:textColor="#111827"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAnnulerReservation"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:background="@drawable/bg_badge_orange"
+            android:backgroundTint="#FEE2E2"
+            android:text="Annuler la réservation"
+            android:textAllCaps="false"
+            android:textColor="#B91C1C"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
-
 </ScrollView>

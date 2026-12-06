@@ -2,35 +2,57 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFBF7"
+    android:background="#FFF8F3"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="28dp"
+    android:paddingBottom="24dp">
 
-    <TextView
-        android:id="@+id/tvTitreDemandesRecues"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:text="Demandes reçues"
-        android:textColor="#111827"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_peach_box"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            android:id="@+id/tvTitreDemandesRecues"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Demandes reçues"
+            android:textColor="#2D1B10"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Validez ou suivez vos réservations entrantes"
+            android:textColor="#6E655F"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <ProgressBar
         android:id="@+id/progressBarDemandes"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:indeterminateTint="#FF6B00"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvDemandesVides"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_card_mockup"
         android:gravity="center"
-        android:padding="16dp"
+        android:padding="28dp"
         android:text="Aucune demande reçue pour le moment."
-        android:textColor="#6B7280"
+        android:textColor="#8A7060"
         android:textSize="15sp"
         android:visibility="gone" />
 
@@ -39,6 +61,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:dividerHeight="10dp" />
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="12dp"
+        android:paddingBottom="16dp" />
 
 </LinearLayout>

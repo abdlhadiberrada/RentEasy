@@ -9,6 +9,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.utils.NavigationHelper;
 
 public class LoginActivity extends Activity {
@@ -38,7 +39,15 @@ public class LoginActivity extends Activity {
         btnLogin.setOnClickListener(v -> login());
 
         if (btnDemo != null) {
-            btnDemo.setOnClickListener(v -> launchDemo());
+            btnDemo.setText("Explorer en tant que visiteur");
+            btnDemo.setOnClickListener(v -> {
+                getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean("isLoggedIn", false)
+                        .putInt("userId", -1)
+                        .apply();
+                NavigationHelper.fromSplashToMain(this);
+            });
         }
 
         txtRegister.setOnClickListener(v -> NavigationHelper.fromLoginToRegister(this));
@@ -53,32 +62,34 @@ public class LoginActivity extends Activity {
             edtEmail.requestFocus();
             return;
         }
-
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             edtEmail.setError("Email invalide");
             edtEmail.requestFocus();
             return;
         }
-
         if (password.isEmpty()) {
             edtPassword.setError("Entrez votre mot de passe");
             edtPassword.requestFocus();
             return;
         }
 
-        Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show();
-        launchDemo();
-    }
+        DatabaseHelper.UserRecord user = DatabaseHelper.getInstance(this).loginUser(email, password);
+        if (user == null) {
+            Toast.makeText(this, "E-mail ou mot de passe incorrect (ou créez un compte).", Toast.LENGTH_LONG).show();
+            return;
+        }
 
-    private void launchDemo() {
         getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putInt("userId", 10)
-                .putString("userName", "Abde El Hadi")
-                .putString("userEmail", "abdelhadi@gmail.com")
+                .putInt("userId", user.id)
+                .putString("userName", user.nom)
+                .putString("userEmail", user.email)
+                .putString("userPhone", user.telephone)
+                .putString("userCity", user.ville)
                 .putBoolean("isLoggedIn", true)
                 .apply();
 
+        Toast.makeText(this, "Bienvenue " + user.nom + " !", Toast.LENGTH_SHORT).show();
         NavigationHelper.onLoginSuccess(this);
     }
 }

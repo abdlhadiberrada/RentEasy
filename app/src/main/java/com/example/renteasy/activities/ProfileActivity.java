@@ -1,111 +1,108 @@
 package com.example.renteasy.activities;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.RatingBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.utils.NavigationHelper;
 
-public class ProfileActivity extends Activity {
+import java.util.Locale;
 
-    private ImageView imgPhoto;
-    private TextView txtProfileName, txtProfileEmail;
-    private TextView txtProfilePhone, txtProfileCity;
-    private TextView txtRating, btnBack, btnLogout;
+public class ProfileActivity extends AppCompatActivity {
 
-    private Button btnReviews, btnEditProfile;
-    private int userId = -1;
+    private int targetUserId = -1;
+    private boolean isMyProfile = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
 
-        if (getIntent() != null) {
-            userId = getIntent().getIntExtra("userId", -1);
-        }
+        TextView btnBack = findViewById(R.id.btnBack);
+        if (btnBack != null) btnBack.setOnClickListener(v -> NavigationHelper.goBack(this));
 
-        imgPhoto = findViewById(R.id.imgPhoto);
-        txtProfileName = findViewById(R.id.txtProfileName);
-        txtProfileEmail = findViewById(R.id.txtProfileEmail);
-        txtProfilePhone = findViewById(R.id.txtProfilePhone);
-        txtProfileCity = findViewById(R.id.txtProfileCity);
-        txtRating = findViewById(R.id.txtRating);
-        btnBack = findViewById(R.id.btnBack);
-        btnLogout = findViewById(R.id.btnLogout);
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
 
-        btnReviews = findViewById(R.id.btnReviews);
-        btnEditProfile = findViewById(R.id.btnEditProfile);
-
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> NavigationHelper.goBack(this));
-        }
-
-        if (userId > 0) {
-            btnEditProfile.setVisibility(View.GONE);
-            if (btnLogout != null) btnLogout.setVisibility(View.GONE);
-        }
-
-        btnEditProfile.setOnClickListener(v -> {
-            Intent intent = new Intent(ProfileActivity.this, EditProfileActivity.class);
-            intent.putExtra("name", txtProfileName.getText().toString());
-            intent.putExtra("phone", txtProfilePhone.getText().toString().replace("Téléphone : ", ""));
-            intent.putExtra("city", txtProfileCity.getText().toString().replace("Ville : ", ""));
-            startActivity(intent);
-        });
-
-        btnReviews.setOnClickListener(v ->
-                NavigationHelper.fromProfileToAvisList(ProfileActivity.this, userId > 0 ? userId : 10));
-
-        if (btnLogout != null) {
-            btnLogout.setOnClickListener(v -> new AlertDialog.Builder(this)
-                    .setTitle("Déconnexion")
-                    .setMessage("Voulez-vous vraiment vous déconnecter ?")
-                    .setPositiveButton("Oui", (dialog, which) -> {
-                        getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
-                                .edit()
-                                .putBoolean("isLoggedIn", false)
-                                .apply();
-                        NavigationHelper.fromMainToLogin(this);
-                        finish();
-                    })
-                    .setNegativeButton("Annuler", null)
-                    .show());
+        int userIdExtra = getIntent().getIntExtra("userId", -1);
+        if (userIdExtra > 0 && userIdExtra != currentUserId) {
+            targetUserId = userIdExtra;
+            isMyProfile = false;
+        } else {
+            targetUserId = currentUserId;
+            isMyProfile = true;
         }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        chargerProfilDepuisSQLite();
+    }
 
-        if (userId > 0) {
-            txtProfileName.setText("Abde El Hadi");
-            txtProfileEmail.setText("abdelhadi@gmail.com");
-            txtProfilePhone.setText("Téléphone : 0612345678");
-            txtProfileCity.setText("Ville : Marrakech");
-            txtRating.setText("★ 4.9 / 5 (12 avis)");
-            return;
+    private void chargerProfilDepuisSQLite() {
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        DatabaseHelper.UserRecord user = db.getUserById(targetUserId);
+        if (user == null) return;
+
+        ImageView imgPhoto = findViewById(R.id.imgPhoto);
+        TextView txtProfileName = findViewById(R.id.txtProfileName);
+        TextView txtProfileEmail = findViewById(R.id.txtProfileEmail);
+        TextView txtProfilePhone = findViewById(R.id.txtProfilePhone);
+        TextView txtProfileCity = findViewById(R.id.txtProfileCity);
+        RatingBar ratingProfile = findViewById(R.id.ratingProfile);
+        TextView txtRating = findViewById(R.id.txtRating);
+        Button btnReviews = findViewById(R.id.btnReviews);
+        Button btnEditProfile = findViewById(R.id.btnEditProfile);
+        TextView btnLogout = findViewById(R.id.btnLogout);
+
+        if (imgPhoto != null && user.photoUrl != null && !user.photoUrl.isEmpty()) {
+            imgPhoto.setImageURI(Uri.parse(user.photoUrl));
+        }
+        if (txtProfileName != null) txtProfileName.setText(user.nom);
+        if (txtProfileEmail != null) txtProfileEmail.setText(user.email);
+        if (txtProfilePhone != null) txtProfilePhone.setText(" Téléphone : " + user.telephone);
+        if (txtProfileCity != null) txtProfileCity.setText(" Ville : " + user.ville);
+
+        double avg = db.getAverageRatingForOwner(targetUserId);
+        int count = db.getAvisForOwner(targetUserId).size();
+        if (ratingProfile != null) {
+            ratingProfile.setRating((float) avg);
+        }
+        if (txtRating != null) {
+            txtRating.setText(String.format(Locale.FRANCE, "%.1f / 5 (%d avis)", avg, count));
         }
 
-        SharedPreferences sessionPrefs = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE);
-        SharedPreferences profilePrefs = getSharedPreferences("RentEasyProfile", MODE_PRIVATE);
+        if (btnReviews != null) {
+            btnReviews.setOnClickListener(v -> NavigationHelper.fromProfileToAvisList(this, user.id));
+        }
 
-        String name = profilePrefs.getString("name", sessionPrefs.getString("userName", "Abde El Hadi"));
-        String email = sessionPrefs.getString("userEmail", "abdelhadi@gmail.com");
-        String phone = profilePrefs.getString("phone", sessionPrefs.getString("userPhone", "0612345678"));
-        String city = profilePrefs.getString("city", sessionPrefs.getString("userCity", "Marrakech"));
+        if (btnEditProfile != null) {
+            btnEditProfile.setVisibility(isMyProfile ? View.VISIBLE : View.GONE);
+            btnEditProfile.setOnClickListener(v -> NavigationHelper.fromProfileToEditProfile(this));
+        }
 
-        txtProfileName.setText(name);
-        txtProfileEmail.setText(email);
-        txtProfilePhone.setText("Téléphone : " + phone);
-        txtProfileCity.setText("Ville : " + city);
-        txtRating.setText("★ 4.9 / 5 (12 avis)");
+        if (btnLogout != null) {
+            btnLogout.setVisibility(isMyProfile ? View.VISIBLE : View.GONE);
+            btnLogout.setOnClickListener(v -> {
+                getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .clear()
+                        .apply();
+                Intent intent = new Intent(this, LoginActivity.class);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            });
+        }
     }
 }

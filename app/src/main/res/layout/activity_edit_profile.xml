@@ -2,7 +2,8 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/re_bg_screen"
+    android:background="@color/bg_cream"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
@@ -10,23 +11,26 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp"
+            android:layout_marginBottom="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_card_elevated"
+                android:elevation="1dp"
                 android:gravity="center"
                 android:text="←"
                 android:textColor="@color/re_brown"
-                android:textSize="26sp" />
+                android:textSize="22sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="0dp"
@@ -35,85 +39,118 @@
                 android:gravity="center"
                 android:text="Modifier mon profil"
                 android:textColor="@color/re_brown"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <View
-                android:layout_width="40dp"
-                android:layout_height="40dp" />
+                android:layout_width="42dp"
+                android:layout_height="42dp" />
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/imgEditPhoto"
-            android:layout_width="110dp"
-            android:layout_height="110dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/re_bg_circle_light"
-            android:clipToOutline="true"
-            android:contentDescription="Photo de profil"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_avatar" />
-
-        <TextView
-            android:id="@+id/btnChangePhoto"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:padding="12dp"
-            android:text="Changer la photo"
-            android:textColor="@color/re_orange"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <EditText
-            android:id="@+id/edtEditName"
-            style="@style/RE.Input"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:hint="Nom complet"
-            android:inputType="textPersonName|textCapWords" />
-
-        <EditText
-            android:id="@+id/edtEditPhone"
-            style="@style/RE.Input"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="14dp"
-            android:hint="Téléphone"
-            android:inputType="phone" />
-
-        <EditText
-            android:id="@+id/edtEditCity"
-            style="@style/RE.Input"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="14dp"
-            android:hint="Ville"
-            android:inputType="textCapWords" />
-
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnSaveProfile"
-            style="@style/RE.Button"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="26dp"
-            android:text="Enregistrer les modifications" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="@drawable/bg_card_elevated"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-            <ProgressBar
-                android:id="@+id/progressEdit"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:indeterminateTint="#F47712"
-                android:visibility="gone" />
+            <ImageView
+                android:id="@+id/imgEditPhoto"
+                android:layout_width="104dp"
+                android:layout_height="104dp"
+                android:layout_gravity="center_horizontal"
+                android:background="@drawable/re_bg_circle_light"
+                android:clipToOutline="true"
+                android:contentDescription="Photo de profil"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_avatar" />
+
+            <TextView
+                android:id="@+id/btnChangePhoto"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_input_rounded"
+                android:backgroundTint="@color/orange_light"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:text="Changer la photo"
+                android:textColor="@color/orange_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Nom complet"
+                android:textColor="@color/text_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEditName"
+                style="@style/RE.Input"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="6dp"
+                android:hint="Nom complet"
+                android:inputType="textPersonName|textCapWords" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Téléphone"
+                android:textColor="@color/text_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEditPhone"
+                style="@style/RE.Input"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="6dp"
+                android:hint="Téléphone"
+                android:inputType="phone" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Ville"
+                android:textColor="@color/text_dark"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <EditText
+                android:id="@+id/edtEditCity"
+                style="@style/RE.Input"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="6dp"
+                android:hint="Ville"
+                android:inputType="textCapWords" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSaveProfile"
+                style="@style/RE.Button"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="22dp"
+                android:text="Enregistrer les modifications" />
         </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progressEdit"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="14dp"
+            android:indeterminateTint="@color/orange_primary"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

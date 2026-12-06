@@ -1,102 +1,122 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_cream"
+    android:background="#FFF8F3"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="16dp">
 
-    <!-- Recherche par nom -->
     <SearchView
         android:id="@+id/searchViewCatalogue"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface_white"
+        android:layout_height="48dp"
+        android:background="@drawable/bg_peach_box"
         android:iconifiedByDefault="false"
-        android:queryHint="Rechercher par nom..." />
+        android:queryBackground="@android:color/transparent"
+        android:queryHint="Rechercher..." />
 
-    <!-- Filtre catégorie + Filtre prix min / max -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp"
+        android:text="Filtres"
+        android:textColor="#2D1B10"
+        android:textSize="14sp"
+        android:textStyle="bold" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <Spinner
             android:id="@+id/spinnerCategorie"
             android:layout_width="0dp"
-            android:layout_height="48dp"
-            android:layout_weight="1"
-            android:background="@color/surface_white" />
+            android:layout_height="44dp"
+            android:layout_weight="1.15"
+            android:background="@drawable/bg_peach_box"
+            android:paddingHorizontal="8dp" />
 
         <EditText
             android:id="@+id/etPrixMin"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="6dp"
-            android:layout_weight="0.7"
-            android:background="@color/surface_white"
+            android:layout_weight="0.65"
+            android:background="@drawable/bg_peach_box"
             android:hint="Min"
             android:inputType="numberDecimal"
-            android:paddingHorizontal="8dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary"
-            android:textSize="14sp" />
+            android:paddingHorizontal="10dp"
+            android:textColor="#2D1B10"
+            android:textColorHint="#8A7060"
+            android:textSize="13sp" />
 
         <EditText
             android:id="@+id/etPrixMax"
             android:layout_width="0dp"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="6dp"
-            android:layout_weight="0.7"
-            android:background="@color/surface_white"
+            android:layout_weight="0.65"
+            android:background="@drawable/bg_peach_box"
             android:hint="Max"
             android:inputType="numberDecimal"
-            android:paddingHorizontal="8dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_secondary"
-            android:textSize="14sp" />
+            android:paddingHorizontal="10dp"
+            android:textColor="#2D1B10"
+            android:textColorHint="#8A7060"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnAppliquerFiltres"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_button_orange"
+            android:paddingHorizontal="16dp"
+            android:text="Filtrer"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/btnAppliquerFiltres"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:backgroundTint="@color/orange_primary"
-        android:text="Filtrer / Appliquer"
-        android:textColor="@color/text_on_orange" />
-
-    <!-- Chargement -->
     <ProgressBar
         android:id="@+id/progressBarCatalogue"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="12dp"
-        android:indeterminateTint="@color/orange_primary"
+        android:layout_marginTop="14dp"
+        android:indeterminateTint="#FF6B00"
         android:visibility="gone" />
 
-    <!-- Message liste vide -->
     <TextView
         android:id="@+id/tvCatalogueVide"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
+        android:background="@drawable/bg_card_mockup"
         android:gravity="center"
+        android:padding="24dp"
         android:text="Aucun objet trouvé pour ces critères."
-        android:textColor="@color/text_secondary"
+        android:textColor="#8A7060"
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <!-- Liste des objets -->
     <ListView
         android:id="@+id/listViewCatalogue"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="16dp"
         android:layout_weight="1"
-        android:divider="@color/bg_cream"
-        android:dividerHeight="8dp" />
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="10dp"
+        android:paddingBottom="16dp" />
 
 </LinearLayout>

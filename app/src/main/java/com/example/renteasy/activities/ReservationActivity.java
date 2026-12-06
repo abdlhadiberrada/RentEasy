@@ -2,9 +2,8 @@ package com.example.renteasy.activities;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CalendarView;
 import android.widget.ListView;
@@ -12,14 +11,12 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
-import com.example.renteasy.adapters.PeriodeIndisponibleAdapter;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.Annonce;
 import com.example.renteasy.models.PeriodeIndisponible;
-import com.example.renteasy.utils.LocalDataStore;
 import com.example.renteasy.utils.NavigationHelper;
 
 import java.text.ParseException;
@@ -29,363 +26,244 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.TimeUnit;
 
 public class ReservationActivity extends AppCompatActivity {
 
     private CalendarView calendarViewReservation;
     private TextView tvDateDebut;
     private TextView tvDateFin;
-    private TextView tvPrixTotal;
     private ListView lvPeriodesIndisponibles;
+    private TextView tvPrixTotal;
     private Button btnEnvoyerDemande;
     private ProgressBar progressBarReservation;
 
-    private int objetId = -1;
-    private double prixParJour = 0.0;
-    private boolean donneesChargees = false;
-    private boolean enCoursEnvoi = false;
-
-    private Date dateDebutSelectionnee;
-    private Date dateFinSelectionnee;
-
     private final List<PeriodeIndisponible> periodesIndisponibles = new ArrayList<>();
-    private PeriodeIndisponibleAdapter periodeAdapter;
+    private final List<String> periodesStrings = new ArrayList<>();
+    private ArrayAdapter<String> periodesAdapter;
 
-    private final SimpleDateFormat sdfAffichage = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
-    private final SimpleDateFormat sdfApi = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private int objetId = -1;
+    private int proprietaireId = -1;
+    private double prixParJour = 0.0;
+
+    private Calendar calDebut = null;
+    private Calendar calFin = null;
+    private double prixTotalCalcule = 0.0;
+
+    private final SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reservation);
 
+        sdf.setLenient(false);
+        initialiserVues();
+
         if (getIntent() != null) {
-            objetId = getIntent().getIntExtra("objetId", getIntent().getIntExtra("idObjet", 1));
+            objetId = getIntent().getIntExtra("objetId", -1);
         }
 
-        if (objetId <= 0) {
-            Toast.makeText(this, "Objet introuvable (objetId invalide).", Toast.LENGTH_LONG).show();
-            NavigationHelper.goBack(this);
-            return;
-        }
-
-        initViews();
-        configurerListeners();
-        chargerInfosObjetEtIndisponibilites();
+        chargerInfosObjetDepuisSQLite();
+        configurerEvenements();
     }
 
-    private void initViews() {
+    private void initialiserVues() {
         calendarViewReservation = findViewById(R.id.calendarViewReservation);
         tvDateDebut = findViewById(R.id.tvDateDebut);
         tvDateFin = findViewById(R.id.tvDateFin);
-        tvPrixTotal = findViewById(R.id.tvPrixTotal);
         lvPeriodesIndisponibles = findViewById(R.id.lvPeriodesIndisponibles);
+        tvPrixTotal = findViewById(R.id.tvPrixTotal);
         btnEnvoyerDemande = findViewById(R.id.btnEnvoyerDemande);
         progressBarReservation = findViewById(R.id.progressBarReservation);
 
-        btnEnvoyerDemande.setEnabled(false);
-        calendarViewReservation.setMinDate(debutJourneeMillis(System.currentTimeMillis()));
-
-        periodeAdapter = new PeriodeIndisponibleAdapter(this, periodesIndisponibles);
-        lvPeriodesIndisponibles.setAdapter(periodeAdapter);
+        periodesAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_list_item_1,
+                periodesStrings
+        );
+        lvPeriodesIndisponibles.setAdapter(periodesAdapter);
     }
 
-    private void configurerListeners() {
-        tvDateDebut.setOnClickListener(v -> {
-            if (!enCoursEnvoi) {
-                ouvrirDatePicker(true);
-            }
-        });
-
-        tvDateFin.setOnClickListener(v -> {
-            if (!enCoursEnvoi) {
-                ouvrirDatePicker(false);
-            }
-        });
-
-        calendarViewReservation.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
-            if (enCoursEnvoi) {
-                return;
-            }
-            Date dateChoisie = normaliserDate(year, month, dayOfMonth);
-            Date aujourdHui = new Date(debutJourneeMillis(System.currentTimeMillis()));
-
-            if (dateChoisie.before(aujourdHui)) {
-                Toast.makeText(this, "Les dates passées ne sont pas réservables.", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            if (dateDebutSelectionnee == null || dateFinSelectionnee != null) {
-                dateDebutSelectionnee = dateChoisie;
-                dateFinSelectionnee = null;
-                tvDateDebut.setText("Date début : " + sdfAffichage.format(dateDebutSelectionnee));
-                tvDateFin.setText("Date fin : --/--/----");
-                calculerPrixTotal();
-            } else {
-                if (dateChoisie.before(dateDebutSelectionnee)) {
-                    Toast.makeText(this, "La date de fin ne peut pas précéder la date de début.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                dateFinSelectionnee = dateChoisie;
-                tvDateFin.setText("Date fin : " + sdfAffichage.format(dateFinSelectionnee));
-                calculerPrixTotal();
-            }
-        });
-
-        btnEnvoyerDemande.setOnClickListener(v -> validerEtEnvoyerDemande());
-    }
-
-    private void chargerInfosObjetEtIndisponibilites() {
+    private void chargerInfosObjetDepuisSQLite() {
         progressBarReservation.setVisibility(View.VISIBLE);
-        btnEnvoyerDemande.setEnabled(false);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
 
-        mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) {
-                return;
+        Annonce annonce = db.getAnnonceById(objetId);
+        if (annonce != null) {
+            prixParJour = annonce.getPrixParJour();
+            proprietaireId = annonce.getProprietaireId();
+            setTitle("Réserver : " + annonce.getTitre());
+        }
+
+        periodesIndisponibles.clear();
+        periodesStrings.clear();
+        periodesIndisponibles.addAll(db.getPeriodesForObjet(objetId));
+
+        if (periodesIndisponibles.isEmpty()) {
+            periodesStrings.add("Aucune période bloquée pour le moment.");
+        } else {
+            for (PeriodeIndisponible p : periodesIndisponibles) {
+                periodesStrings.add("Du " + p.getDateDebut() + " au " + p.getDateFin() + " (" + p.getMotif() + ")");
             }
+        }
+        periodesAdapter.notifyDataSetChanged();
+        progressBarReservation.setVisibility(View.GONE);
+    }
 
-            // Lire le tarif réel depuis LocalDataStore si l'objet y est enregistré
-            Annonce annonce = LocalDataStore.getInstance().getAnnonceById(objetId);
-            double prixApi = (annonce != null && annonce.getPrixParJour() > 0)
-                    ? annonce.getPrixParJour()
-                    : obtenirPrixDepuisApiMock(objetId);
+    private void configurerEvenements() {
+        calendarViewReservation.setMinDate(System.currentTimeMillis() - 1000);
+        calendarViewReservation.setOnDateChangeListener((view, year, month, dayOfMonth) -> {
+            Calendar chosen = Calendar.getInstance();
+            chosen.set(year, month, dayOfMonth, 0, 0, 0);
+            chosen.set(Calendar.MILLISECOND, 0);
 
-            // Récupérer les périodes bloquées par le propriétaire dans BloquerDatesActivity + périodes démo
-            List<PeriodeIndisponible> listeApi = new ArrayList<>(
-                    LocalDataStore.getInstance().getPeriodesForObjet(objetId)
-            );
-            if (listeApi.isEmpty()) {
-                listeApi.addAll(obtenirPeriodesDepuisApiMock(objetId));
+            if (calDebut == null || (calDebut != null && calFin != null)) {
+                calDebut = chosen;
+                calFin = null;
+                tvDateDebut.setText("Date début : " + sdf.format(calDebut.getTime()));
+                tvDateFin.setText("Date fin : --/--/----");
+                tvPrixTotal.setText("Prix total : 0 MAD");
+            } else {
+                if (chosen.before(calDebut)) {
+                    calDebut = chosen;
+                    tvDateDebut.setText("Date début : " + sdf.format(calDebut.getTime()));
+                } else {
+                    calFin = chosen;
+                    tvDateFin.setText("Date fin : " + sdf.format(calFin.getTime()));
+                    recalculerEtVerifierDates(true);
+                }
             }
+        });
 
-            if (prixApi <= 0) {
-                progressBarReservation.setVisibility(View.GONE);
-                donneesChargees = false;
-                Toast.makeText(this, "Impossible de récupérer le tarif de l'objet.", Toast.LENGTH_LONG).show();
-                return;
-            }
-
-            prixParJour = prixApi;
-            donneesChargees = true;
-
-            periodesIndisponibles.clear();
-            periodesIndisponibles.addAll(listeApi);
-            periodeAdapter.notifyDataSetChanged();
-
-            calculerPrixTotal();
-            progressBarReservation.setVisibility(View.GONE);
-            btnEnvoyerDemande.setEnabled(true);
-        }, 200);
+        tvDateDebut.setOnClickListener(v -> ouvrirDatePicker(true));
+        tvDateFin.setOnClickListener(v -> ouvrirDatePicker(false));
+        btnEnvoyerDemande.setOnClickListener(v -> validerEtEnvoyerReservation());
     }
 
     private void ouvrirDatePicker(boolean estDateDebut) {
-        Calendar calendrier = Calendar.getInstance();
-        if (estDateDebut && dateDebutSelectionnee != null) {
-            calendrier.setTime(dateDebutSelectionnee);
-        } else if (!estDateDebut && dateFinSelectionnee != null) {
-            calendrier.setTime(dateFinSelectionnee);
-        } else if (!estDateDebut && dateDebutSelectionnee != null) {
-            calendrier.setTime(dateDebutSelectionnee);
+        Calendar base = Calendar.getInstance();
+        if (estDateDebut && calDebut != null) {
+            base = (Calendar) calDebut.clone();
+        } else if (!estDateDebut && calFin != null) {
+            base = (Calendar) calFin.clone();
+        } else if (!estDateDebut && calDebut != null) {
+            base = (Calendar) calDebut.clone();
         }
 
         DatePickerDialog dialog = new DatePickerDialog(
                 this,
                 (view, year, month, dayOfMonth) -> {
-                    Date choisie = normaliserDate(year, month, dayOfMonth);
-                    Date aujourdHui = new Date(debutJourneeMillis(System.currentTimeMillis()));
-
-                    if (choisie.before(aujourdHui)) {
-                        Toast.makeText(this, "Les dates passées ne sont pas réservables.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
+                    Calendar selection = Calendar.getInstance();
+                    selection.set(year, month, dayOfMonth, 0, 0, 0);
+                    selection.set(Calendar.MILLISECOND, 0);
 
                     if (estDateDebut) {
-                        dateDebutSelectionnee = choisie;
-                        tvDateDebut.setText("Date début : " + sdfAffichage.format(dateDebutSelectionnee));
-                        if (dateFinSelectionnee != null && dateFinSelectionnee.before(dateDebutSelectionnee)) {
-                            dateFinSelectionnee = null;
+                        calDebut = selection;
+                        tvDateDebut.setText("Date début : " + sdf.format(calDebut.getTime()));
+                        if (calFin != null && calFin.before(calDebut)) {
+                            calFin = null;
                             tvDateFin.setText("Date fin : --/--/----");
                         }
                     } else {
-                        if (dateDebutSelectionnee != null && choisie.before(dateDebutSelectionnee)) {
-                            Toast.makeText(this, "La date de fin ne peut pas précéder la date de début.", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        dateFinSelectionnee = choisie;
-                        tvDateFin.setText("Date fin : " + sdfAffichage.format(dateFinSelectionnee));
+                        calFin = selection;
+                        tvDateFin.setText("Date fin : " + sdf.format(calFin.getTime()));
                     }
-
-                    calendarViewReservation.setDate(choisie.getTime(), true, true);
-                    calculerPrixTotal();
+                    recalculerEtVerifierDates(true);
                 },
-                calendrier.get(Calendar.YEAR),
-                calendrier.get(Calendar.MONTH),
-                calendrier.get(Calendar.DAY_OF_MONTH)
+                base.get(Calendar.YEAR),
+                base.get(Calendar.MONTH),
+                base.get(Calendar.DAY_OF_MONTH)
         );
 
-        long minMillis = debutJourneeMillis(System.currentTimeMillis());
-        if (!estDateDebut && dateDebutSelectionnee != null) {
-            minMillis = Math.max(minMillis, dateDebutSelectionnee.getTime());
-        }
-        dialog.getDatePicker().setMinDate(minMillis);
+        dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
         dialog.show();
     }
 
-    private void calculerPrixTotal() {
-        if (!donneesChargees || prixParJour <= 0) {
-            tvPrixTotal.setText("Prix total : -- MAD");
-            return;
-        }
-        if (dateDebutSelectionnee == null || dateFinSelectionnee == null || dateFinSelectionnee.before(dateDebutSelectionnee)) {
+    private boolean recalculerEtVerifierDates(boolean showToastOnError) {
+        prixTotalCalcule = 0.0;
+
+        if (calDebut == null || calFin == null) {
             tvPrixTotal.setText("Prix total : 0 MAD");
-            return;
+            if (showToastOnError) {
+                Toast.makeText(this, "Veuillez sélectionner une date de début et une date de fin.", Toast.LENGTH_SHORT).show();
+            }
+            return false;
         }
 
-        long diffMillis = dateFinSelectionnee.getTime() - dateDebutSelectionnee.getTime();
-        long jours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis) + 1);
-        double total = jours * prixParJour;
+        if (calFin.before(calDebut)) {
+            tvPrixTotal.setText("Prix total : 0 MAD");
+            if (showToastOnError) {
+                Toast.makeText(this, "La date de fin doit être >= à la date de début.", Toast.LENGTH_SHORT).show();
+            }
+            return false;
+        }
 
-        tvPrixTotal.setText(String.format(Locale.getDefault(), "Prix total : %.0f MAD (%d j)", total, jours));
+        PeriodeIndisponible conflit = verifierChevauchement(calDebut.getTime(), calFin.getTime());
+        if (conflit != null) {
+            tvPrixTotal.setText("Dates indisponibles !");
+            if (showToastOnError) {
+                Toast.makeText(this, "Conflit avec période indisponible ("
+                        + conflit.getDateDebut() + " au " + conflit.getDateFin() + ")", Toast.LENGTH_LONG).show();
+            }
+            return false;
+        }
+
+        long diffMillis = calFin.getTimeInMillis() - calDebut.getTimeInMillis();
+        int jours = (int) (diffMillis / (1000L * 60 * 60 * 24)) + 1;
+        prixTotalCalcule = jours * prixParJour;
+
+        tvPrixTotal.setText(String.format(Locale.FRANCE, "Prix total (%d j) : %.0f MAD", jours, prixTotalCalcule));
+        return true;
     }
 
-    private boolean aChevauchement(Date debut, Date fin) {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.FRANCE);
+    private PeriodeIndisponible verifierChevauchement(Date debutDemande, Date finDemande) {
         for (PeriodeIndisponible periode : periodesIndisponibles) {
             try {
-                Date pDebut = sdf.parse(periode.getDateDebut());
-                Date pFin = sdf.parse(periode.getDateFin());
-                if (pDebut != null && pFin != null) {
-                    if (!debut.after(pFin) && !fin.before(pDebut)) {
-                        return true;
+                Date dIndispo = sdf.parse(periode.getDateDebut());
+                Date fIndispo = sdf.parse(periode.getDateFin());
+                if (dIndispo != null && fIndispo != null) {
+                    if (!finDemande.before(dIndispo) && !debutDemande.after(fIndispo)) {
+                        return periode;
                     }
                 }
-            } catch (ParseException e) {
-                e.printStackTrace();
+            } catch (ParseException ignored) {
             }
         }
-        return false;
+        return null;
     }
 
-    private void validerEtEnvoyerDemande() {
-        if (enCoursEnvoi) {
-            return;
-        }
-        if (objetId <= 0 || !donneesChargees || prixParJour <= 0) {
-            Toast.makeText(this, "Les informations de l'objet ne sont pas disponibles.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (dateDebutSelectionnee == null || dateFinSelectionnee == null) {
-            Toast.makeText(this, "Veuillez sélectionner une date de début et une date de fin.", Toast.LENGTH_SHORT).show();
+    private void validerEtEnvoyerReservation() {
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
+        if (currentUserId <= 0) {
+            Toast.makeText(this, "Veuillez vous connecter d'abord", Toast.LENGTH_SHORT).show();
+            NavigationHelper.fromMainToLogin(this);
             return;
         }
 
-        Date aujourdHui = new Date(debutJourneeMillis(System.currentTimeMillis()));
-        if (dateDebutSelectionnee.before(aujourdHui)) {
-            Toast.makeText(this, "Les dates passées ne sont pas réservables.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (dateFinSelectionnee.before(dateDebutSelectionnee)) {
-            Toast.makeText(this, "La date de fin ne peut pas précéder la date de début.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (aChevauchement(dateDebutSelectionnee, dateFinSelectionnee)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Conflit de dates")
-                    .setMessage("La période choisie chevauche une période déjà indisponible.")
-                    .setPositiveButton("OK", null)
-                    .show();
+        if (currentUserId == proprietaireId) {
+            Toast.makeText(this, "Vous ne pouvez pas réserver votre propre objet.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        long diffMillis = dateFinSelectionnee.getTime() - dateDebutSelectionnee.getTime();
-        long jours = Math.max(1L, TimeUnit.MILLISECONDS.toDays(diffMillis) + 1);
-        double prixTotal = jours * prixParJour;
+        if (!recalculerEtVerifierDates(true)) {
+            return;
+        }
 
-        enCoursEnvoi = true;
-        btnEnvoyerDemande.setEnabled(false);
-        progressBarReservation.setVisibility(View.VISIBLE);
+        long resId = DatabaseHelper.getInstance(this).createReservation(
+                objetId,
+                currentUserId,
+                proprietaireId,
+                sdf.format(calDebut.getTime()),
+                sdf.format(calFin.getTime()),
+                prixTotalCalcule
+        );
 
-        String dateDebutStr = sdfApi.format(dateDebutSelectionnee);
-        String dateFinStr = sdfApi.format(dateFinSelectionnee);
-
-        envoyerDemandeVersApi(objetId, dateDebutStr, dateFinStr, prixTotal, new CallbackCreationReservation() {
-            @Override
-            public void onSuccess(int reservationIdCreee) {
-                mainHandler.post(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    progressBarReservation.setVisibility(View.GONE);
-                    enCoursEnvoi = false;
-
-                    Toast.makeText(ReservationActivity.this, "Demande de réservation envoyée !", Toast.LENGTH_SHORT).show();
-                    // Table 5.2 : ReservationActivity -> Demande envoyée -> MesLocationsActivity (reservationId)
-                    NavigationHelper.fromReservationToMesLocations(ReservationActivity.this, reservationIdCreee);
-                });
-            }
-
-            @Override
-            public void onError(String messageErreur) {
-                mainHandler.post(() -> {
-                    if (isFinishing() || isDestroyed()) {
-                        return;
-                    }
-                    progressBarReservation.setVisibility(View.GONE);
-                    enCoursEnvoi = false;
-                    btnEnvoyerDemande.setEnabled(true);
-                    Toast.makeText(ReservationActivity.this, messageErreur, Toast.LENGTH_LONG).show();
-                });
-            }
-        });
-    }
-
-    private long debutJourneeMillis(long timestamp) {
-        Calendar cal = Calendar.getInstance();
-        cal.setTimeInMillis(timestamp);
-        cal.set(Calendar.HOUR_OF_DAY, 0);
-        cal.set(Calendar.MINUTE, 0);
-        cal.set(Calendar.SECOND, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return cal.getTimeInMillis();
-    }
-
-    private Date normaliserDate(int year, int month, int dayOfMonth) {
-        Calendar cal = Calendar.getInstance();
-        cal.set(year, month, dayOfMonth, 0, 0, 0);
-        cal.set(Calendar.MILLISECOND, 0);
-        return cal.getTime();
-    }
-
-    private double obtenirPrixDepuisApiMock(int idObjet) {
-        return idObjet > 0 ? 120.0 : 0.0;
-    }
-
-    private List<PeriodeIndisponible> obtenirPeriodesDepuisApiMock(int idObjet) {
-        List<PeriodeIndisponible> liste = new ArrayList<>();
-        liste.add(new PeriodeIndisponible(1, idObjet, "05/12/2026", "08/12/2026", "Indisponible"));
-        return liste;
-    }
-
-    private void envoyerDemandeVersApi(
-            int idObjet,
-            String dateDebut,
-            String dateFin,
-            double prixTotal,
-            CallbackCreationReservation callback
-    ) {
-        mainHandler.postDelayed(() -> {
-            if (idObjet > 0 && prixTotal > 0 && !dateDebut.isEmpty() && !dateFin.isEmpty()) {
-                callback.onSuccess(101);
-            } else {
-                callback.onError("Échec de l'envoi de la demande de réservation.");
-            }
-        }, 350);
-    }
-
-    private interface CallbackCreationReservation {
-        void onSuccess(int reservationIdCreee);
-        void onError(String messageErreur);
+        if (resId > 0) {
+            Toast.makeText(this, "Demande de réservation envoyée !", Toast.LENGTH_LONG).show();
+            NavigationHelper.fromReservationToMesLocations(this, (int) resId);
+        } else {
+            Toast.makeText(this, "Erreur lors de la réservation.", Toast.LENGTH_SHORT).show();
+        }
     }
 }

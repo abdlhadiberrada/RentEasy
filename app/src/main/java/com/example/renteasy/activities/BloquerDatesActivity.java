@@ -16,8 +16,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.PeriodeAdapter;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.PeriodeIndisponible;
-import com.example.renteasy.utils.LocalDataStore;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -78,7 +78,7 @@ public class BloquerDatesActivity extends AppCompatActivity implements PeriodeAd
 
     private void refreshPeriodes() {
         periodesList.clear();
-        periodesList.addAll(LocalDataStore.getInstance().getPeriodesForObjet(objetId));
+        periodesList.addAll(DatabaseHelper.getInstance(this).getPeriodesForObjet(objetId));
         adapter.notifyDataSetChanged();
     }
 
@@ -125,7 +125,7 @@ public class BloquerDatesActivity extends AppCompatActivity implements PeriodeAd
             motif = "Blocage manuel";
         }
 
-        PeriodeIndisponible nouvelle = LocalDataStore.getInstance()
+        PeriodeIndisponible nouvelle = DatabaseHelper.getInstance(this)
                 .addPeriode(objetId, sdf.format(start), sdf.format(end), motif);
 
         periodesList.add(0, nouvelle);
@@ -164,7 +164,7 @@ public class BloquerDatesActivity extends AppCompatActivity implements PeriodeAd
                 .setTitle("Débloquer la période")
                 .setMessage("Retirer l'indisponibilité du " + periode.getDateDebut() + " au " + periode.getDateFin() + " ?")
                 .setPositiveButton("Retirer", (dialog, which) -> {
-                    LocalDataStore.getInstance().deletePeriode(periode.getId());
+                    DatabaseHelper.getInstance(this).deletePeriode(periode.getId());
                     periodesList.remove(position);
                     adapter.notifyItemRemoved(position);
                     Toast.makeText(this, "Période débloquée", Toast.LENGTH_SHORT).show();

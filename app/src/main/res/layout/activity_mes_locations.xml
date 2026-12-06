@@ -3,54 +3,66 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFBF7"
+    android:background="#FFF8F3"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp"
+    android:fitsSystemWindows="true"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="18dp">
 
+    <!-- Header -->
     <TextView
         android:id="@+id/tvTitreMesLocations"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center"
         android:text="Mes locations"
-        android:textColor="#111827"
+        android:textColor="#2D1B10"
         android:textSize="20sp"
         android:textStyle="bold" />
 
+    <!-- Peach Pill Tab Bar (En cours / Terminées / Toutes) -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayoutStatuts"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:background="#FFFFFF"
-        app:tabIndicatorColor="#F97316"
+        android:layout_height="44dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_peach_box"
+        app:tabBackground="@drawable/bg_peach_box"
+        app:tabIndicatorColor="#FF6B00"
+        app:tabIndicatorHeight="3dp"
         app:tabMode="scrollable"
-        app:tabSelectedTextColor="#EA580C"
-        app:tabTextColor="#6B7280" />
+        app:tabSelectedTextColor="#FF6B00"
+        app:tabTextColor="#6E655F" />
 
+    <!-- Soft Peach Status Filter -->
     <Spinner
         android:id="@+id/spinnerFiltreStatut"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="46dp"
         android:layout_marginBottom="12dp"
-        android:background="#FFFFFF"
-        android:minHeight="48dp" />
+        android:background="@drawable/bg_peach_box"
+        android:paddingHorizontal="12dp" />
 
     <ProgressBar
         android:id="@+id/progressBarMesLocations"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
+        android:indeterminateTint="#FF6B00"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvLocationsVides"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bg_card_mockup"
         android:gravity="center"
-        android:padding="16dp"
+        android:padding="28dp"
         android:text="Aucune location trouvée."
-        android:textColor="#6B7280"
+        android:textColor="#8A7060"
         android:textSize="15sp"
         android:visibility="gone" />
 
@@ -59,6 +71,9 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:dividerHeight="10dp" />
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="10dp"
+        android:paddingBottom="16dp" />
 
 </LinearLayout>

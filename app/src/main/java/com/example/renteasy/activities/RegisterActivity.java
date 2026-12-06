@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.utils.NavigationHelper;
 
 public class RegisterActivity extends Activity {
@@ -52,50 +53,44 @@ public class RegisterActivity extends Activity {
             edtName.requestFocus();
             return;
         }
-
         if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             edtRegEmail.setError("Email invalide");
             edtRegEmail.requestFocus();
             return;
         }
-
         if (phone.isEmpty()) {
             edtPhone.setError("Téléphone obligatoire");
             edtPhone.requestFocus();
             return;
         }
-
         if (city.isEmpty()) {
             edtCity.setError("Ville obligatoire");
             edtCity.requestFocus();
             return;
         }
-
         if (password.length() < 6) {
             edtRegPassword.setError("Minimum 6 caractères");
             edtRegPassword.requestFocus();
             return;
         }
-
         if (!password.equals(confirm)) {
             edtConfirmPassword.setError("Les mots de passe ne correspondent pas");
             edtConfirmPassword.requestFocus();
             return;
         }
-
         if (!checkTerms.isChecked()) {
             Toast.makeText(this, "Veuillez accepter les conditions", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
-                .edit()
-                .putInt("userId", 10)
-                .putString("userName", name)
-                .putString("userEmail", email)
-                .putString("userPhone", phone)
-                .putString("userCity", city)
-                .apply();
+        long newUserId = DatabaseHelper.getInstance(this)
+                .registerUser(name, email, password, phone, city);
+
+        if (newUserId == -1) {
+            edtRegEmail.setError("Cet e-mail est déjà utilisé");
+            edtRegEmail.requestFocus();
+            return;
+        }
 
         Toast.makeText(this, "Inscription réussie ! Connectez-vous.", Toast.LENGTH_SHORT).show();
         NavigationHelper.fromRegisterToLogin(this, email);

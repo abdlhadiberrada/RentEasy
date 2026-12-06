@@ -21,9 +21,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.ObjetAdapter;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.Annonce;
 import com.example.renteasy.models.ObjetItem;
-import com.example.renteasy.utils.LocalDataStore;
 import com.example.renteasy.utils.NavigationHelper;
 
 import java.text.Normalizer;
@@ -57,9 +57,14 @@ public class CatalogueActivity extends AppCompatActivity {
 
         initialiserVues();
         configurerSpinnerCategories();
-        chargerDonnees();
         appliquerExtrasRecus();
         configurerEvenements();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        chargerDonneesSQLite();
         filtrerEtTrier();
     }
 
@@ -78,7 +83,7 @@ public class CatalogueActivity extends AppCompatActivity {
     }
 
     private void configurerSpinnerCategories() {
-        String[] categories = {"Toutes", "Électronique", "Outils", "Bricolage", "Sport", "Gaming", "Photo", "Maison"};
+        String[] categories = {"Toutes", "Électronique", "Outils", "Sport", "Maison", "Gaming", "Photo", "Événementiel"};
         ArrayAdapter<String> spinnerAdapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
@@ -88,26 +93,20 @@ public class CatalogueActivity extends AppCompatActivity {
         spinnerCategorie.setAdapter(spinnerAdapter);
     }
 
-    private void chargerDonnees() {
+    private void chargerDonneesSQLite() {
         progressBarCatalogue.setVisibility(View.VISIBLE);
         tousLesObjets.clear();
 
-        int ordre = 10;
-        for (Annonce a : LocalDataStore.getInstance().getAnnonces()) {
-            if ("Disponible".equalsIgnoreCase(a.getStatut())) {
-                tousLesObjets.add(new ObjetItem(
-                        a.getId(), a.getTitre(), a.getCategorie(),
-                        a.getPrixParJour(), 4.8, a.getVille(), ordre--, 0
-                ));
-            }
-        }
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        List<Annonce> annonces = db.getAllAnnoncesDisponibles();
+        int ordre = annonces.size();
 
-        if (tousLesObjets.isEmpty()) {
-            tousLesObjets.add(new ObjetItem(1, "Console PlayStation 5", "Gaming", 120.0, 4.8, "Marrakech", 4, 0));
-            tousLesObjets.add(new ObjetItem(2, "Appareil photo Canon EOS R50", "Photo", 100.0, 4.7, "Casablanca", 3, 0));
-            tousLesObjets.add(new ObjetItem(3, "Perceuse Bosch", "Outils", 80.0, 4.7, "Rabat", 2, 0));
-            tousLesObjets.add(new ObjetItem(4, "Casque Sony WH-1000XM5", "Électronique", 70.0, 4.9, "Marrakech", 1, 0));
-            tousLesObjets.add(new ObjetItem(5, "Ballon et kit fitness", "Sport", 50.0, 4.5, "Agadir", 0, 0));
+        for (Annonce a : annonces) {
+            double note = db.getAverageRatingForOwner(a.getProprietaireId());
+            tousLesObjets.add(new ObjetItem(
+                    a.getId(), a.getTitre(), a.getCategorie(),
+                    a.getPrixParJour(), note, a.getVille(), ordre--, 0, a.getPhotoUrl()
+            ));
         }
 
         progressBarCatalogue.setVisibility(View.GONE);

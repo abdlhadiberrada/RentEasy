@@ -1,19 +1,21 @@
 package com.example.renteasy.activities;
 
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.utils.NavigationHelper;
+
+import java.util.Locale;
 
 public class ReservationDetailActivity extends AppCompatActivity {
 
@@ -22,172 +24,147 @@ public class ReservationDetailActivity extends AppCompatActivity {
     private TextView tvDetailPrix;
     private TextView tvDetailStatut;
     private TextView tvDetailInterlocuteur;
-
+    private ProgressBar progressBarDetail;
     private Button btnAnnulerReservation;
     private Button btnRemiseObjet;
     private Button btnMarquerTerminee;
     private Button btnLaisserAvis;
     private Button btnContacter;
-    private ProgressBar progressBarDetail;
 
     private int reservationId = -1;
-    private int proprietaireId = 10;
-    private String statutActuel = "En attente";
-    private boolean actionEnCours = false;
-
-    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private DatabaseHelper.ReservationDetailRecord record;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_reservation_detail);
 
+        initialiserVues();
         if (getIntent() != null) {
-            reservationId = getIntent().getIntExtra("reservationId", getIntent().getIntExtra("idReservation", 104));
+            reservationId = getIntent().getIntExtra("reservationId", -1);
         }
-
-        if (reservationId <= 0) {
-            Toast.makeText(this, "Réservation introuvable (reservationId invalide).", Toast.LENGTH_LONG).show();
-            NavigationHelper.goBack(this);
-            return;
-        }
-
-        initViews();
         configurerActions();
-        chargerDetailReservation();
     }
 
-    private void initViews() {
+    @Override
+    protected void onResume() {
+        super.onResume();
+        chargerDetailsDepuisSQLite();
+    }
+
+    private void initialiserVues() {
         tvDetailObjet = findViewById(R.id.tvDetailObjet);
         tvDetailDates = findViewById(R.id.tvDetailDates);
         tvDetailPrix = findViewById(R.id.tvDetailPrix);
         tvDetailStatut = findViewById(R.id.tvDetailStatut);
         tvDetailInterlocuteur = findViewById(R.id.tvDetailInterlocuteur);
-
+        progressBarDetail = findViewById(R.id.progressBarDetail);
         btnAnnulerReservation = findViewById(R.id.btnAnnulerReservation);
         btnRemiseObjet = findViewById(R.id.btnRemiseObjet);
         btnMarquerTerminee = findViewById(R.id.btnMarquerTerminee);
         btnLaisserAvis = findViewById(R.id.btnLaisserAvis);
         btnContacter = findViewById(R.id.btnContacter);
-
-        progressBarDetail = findViewById(R.id.progressBarDetail);
     }
 
-    private void chargerDetailReservation() {
+    private void chargerDetailsDepuisSQLite() {
         progressBarDetail.setVisibility(View.VISIBLE);
-        setBoutonsActifs(false);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        record = db.getReservationDetail(reservationId);
 
-        mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) return;
+        if (record == null) {
+            Toast.makeText(this, "Réservation introuvable", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
 
-            if (reservationId == 102) {
-                statutActuel = "Acceptée";
-                tvDetailObjet.setText("Objet : Appareil photo Canon EOS R50");
-                tvDetailDates.setText("Dates : 02/12/2026 -> 04/12/2026");
-                tvDetailPrix.setText("Prix : 300 MAD");
-                tvDetailInterlocuteur.setText("Interlocuteur : Khaoula");
-            } else if (reservationId == 103) {
-                statutActuel = "En cours";
-                tvDetailObjet.setText("Objet : Perceuse Bosch");
-                tvDetailDates.setText("Dates : 29/11/2026 -> 01/12/2026");
-                tvDetailPrix.setText("Prix : 240 MAD");
-                tvDetailInterlocuteur.setText("Interlocuteur : Wissal");
-            } else if (reservationId == 104) {
-                statutActuel = "Terminée";
-                tvDetailObjet.setText("Objet : Casque Sony WH-1000XM5");
-                tvDetailDates.setText("Dates : 10/11/2026 -> 12/11/2026");
-                tvDetailPrix.setText("Prix : 210 MAD");
-                tvDetailInterlocuteur.setText("Interlocuteur : Sumayya");
-            } else {
-                statutActuel = "En attente";
-                tvDetailObjet.setText("Objet : Console PlayStation 5 (#" + reservationId + ")");
-                tvDetailDates.setText("Dates : 15/12/2026 -> 18/12/2026");
-                tvDetailPrix.setText("Prix : 480 MAD");
-                tvDetailInterlocuteur.setText("Interlocuteur : Abde El Hadi");
-            }
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
+        boolean estProprietaire = (currentUserId == record.proprietaireId);
 
-            tvDetailStatut.setText("Statut : " + statutActuel);
-            mettreAJourBoutonsSelonStatut();
-            setBoutonsActifs(true);
-            progressBarDetail.setVisibility(View.GONE);
-        }, 150);
+        tvDetailObjet.setText("Objet : " + record.objetTitre);
+        tvDetailDates.setText("Dates : " + record.dateDebut + " - " + record.dateFin);
+        tvDetailPrix.setText(String.format(Locale.FRANCE, "Prix : %.0f MAD", record.prixTotal));
+        tvDetailStatut.setText("Statut : " + record.statut);
+        tvDetailInterlocuteur.setText(estProprietaire
+                ? "Locataire : " + record.locataireNom
+                : "Propriétaire : " + record.proprietaireNom);
+
+        progressBarDetail.setVisibility(View.GONE);
+        mettreAJourInterfaceSelonStatut(estProprietaire);
     }
 
-    private void mettreAJourBoutonsSelonStatut() {
-        boolean peutAnnuler = "En attente".equals(statutActuel)
-                || "Acceptée".equals(statutActuel)
-                || "En cours".equals(statutActuel);
-        btnAnnulerReservation.setVisibility(peutAnnuler ? View.VISIBLE : View.GONE);
-        btnRemiseObjet.setVisibility("Acceptée".equals(statutActuel) ? View.VISIBLE : View.GONE);
-        btnMarquerTerminee.setVisibility("En cours".equals(statutActuel) ? View.VISIBLE : View.GONE);
-        btnLaisserAvis.setVisibility("Terminée".equals(statutActuel) ? View.VISIBLE : View.GONE);
-        btnContacter.setVisibility(View.VISIBLE);
-    }
+    private void mettreAJourInterfaceSelonStatut(boolean estProprietaire) {
+        btnAnnulerReservation.setVisibility(View.GONE);
+        btnRemiseObjet.setVisibility(View.GONE);
+        btnMarquerTerminee.setVisibility(View.GONE);
+        btnLaisserAvis.setVisibility(View.GONE);
 
-    private void setBoutonsActifs(boolean actif) {
-        btnAnnulerReservation.setEnabled(actif);
-        btnRemiseObjet.setEnabled(actif);
-        btnMarquerTerminee.setEnabled(actif);
-        btnLaisserAvis.setEnabled(actif);
-        btnContacter.setEnabled(actif);
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+
+        switch (record.statut) {
+            case "En attente":
+                if (!estProprietaire) {
+                    btnAnnulerReservation.setVisibility(View.VISIBLE);
+                }
+                break;
+
+            case "Acceptée":
+                if (estProprietaire) {
+                    btnRemiseObjet.setVisibility(View.VISIBLE);
+                } else {
+                    btnAnnulerReservation.setVisibility(View.VISIBLE);
+                }
+                break;
+
+            case "En cours":
+                if (estProprietaire) {
+                    btnMarquerTerminee.setVisibility(View.VISIBLE);
+                }
+                break;
+
+            case "Terminée":
+                if (!estProprietaire && !db.existsAvisForReservation(record.id)) {
+                    btnLaisserAvis.setVisibility(View.VISIBLE);
+                }
+                break;
+        }
     }
 
     private void configurerActions() {
-        btnAnnulerReservation.setOnClickListener(v -> {
-            if (actionEnCours) return;
-            new AlertDialog.Builder(this)
-                    .setTitle("Confirmation d'annulation")
-                    .setMessage("Confirmer l'annulation de cette réservation ?")
-                    .setPositiveButton("Confirmer", (dialog, which) -> executerChangementStatut("Annulée"))
-                    .setNegativeButton("Non", null)
-                    .show();
-        });
-
-        btnRemiseObjet.setOnClickListener(v -> {
-            if (actionEnCours) return;
-            new AlertDialog.Builder(this)
-                    .setTitle("Remise de l'objet")
-                    .setMessage("Confirmer la remise de l'objet au locataire (statut En cours) ?")
-                    .setPositiveButton("Confirmer", (dialog, which) -> executerChangementStatut("En cours"))
-                    .setNegativeButton("Annuler", null)
-                    .show();
-        });
-
-        btnMarquerTerminee.setOnClickListener(v -> {
-            if (actionEnCours) return;
-            new AlertDialog.Builder(this)
-                    .setTitle("Restitution de l'objet")
-                    .setMessage("Confirmer la restitution de l'objet et passer au statut Terminée ?")
-                    .setPositiveButton("Confirmer", (dialog, which) -> executerChangementStatut("Terminée"))
-                    .setNegativeButton("Annuler", null)
-                    .show();
-        });
+        btnAnnulerReservation.setOnClickListener(v -> changerStatut("Annulée", "Réservation annulée."));
+        btnRemiseObjet.setOnClickListener(v -> changerStatut("En cours", "Remise confirmée — location en cours."));
+        btnMarquerTerminee.setOnClickListener(v -> changerStatut("Terminée", "Location terminée !"));
 
         btnLaisserAvis.setOnClickListener(v -> {
-            if (actionEnCours) return;
-            NavigationHelper.fromReservationDetailToAddAvis(this, reservationId, proprietaireId);
+            if (record != null) {
+                NavigationHelper.fromReservationDetailToAddAvis(
+                        this,
+                        record.id,
+                        record.proprietaireId
+                );
+            }
         });
 
         btnContacter.setOnClickListener(v -> {
-            if (actionEnCours) return;
-            Toast.makeText(this, "Contacter l'interlocuteur...", Toast.LENGTH_SHORT).show();
+            if (record == null) return;
+            int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                    .getInt("userId", -1);
+            int targetId = (currentUserId == record.proprietaireId)
+                    ? record.locataireId
+                    : record.proprietaireId;
+
+            DatabaseHelper.UserRecord targetUser = DatabaseHelper.getInstance(this).getUserById(targetId);
+            if (targetUser != null && targetUser.telephone != null && !targetUser.telephone.isEmpty()) {
+                startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + targetUser.telephone)));
+            } else {
+                Toast.makeText(this, "Numéro de téléphone indisponible", Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
-    private void executerChangementStatut(String nouveauStatut) {
-        actionEnCours = true;
-        progressBarDetail.setVisibility(View.VISIBLE);
-        setBoutonsActifs(false);
-
-        mainHandler.postDelayed(() -> {
-            if (isFinishing() || isDestroyed()) return;
-            statutActuel = nouveauStatut;
-            tvDetailStatut.setText("Statut : " + statutActuel);
-            mettreAJourBoutonsSelonStatut();
-            setBoutonsActifs(true);
-            progressBarDetail.setVisibility(View.GONE);
-            actionEnCours = false;
-            Toast.makeText(ReservationDetailActivity.this, "Statut : " + nouveauStatut, Toast.LENGTH_SHORT).show();
-        }, 250);
+    private void changerStatut(String nouveauStatut, String message) {
+        DatabaseHelper.getInstance(this).updateReservationStatut(reservationId, nouveauStatut);
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+        chargerDetailsDepuisSQLite();
     }
 }

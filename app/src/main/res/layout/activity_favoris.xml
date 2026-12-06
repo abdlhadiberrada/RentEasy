@@ -1,35 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_cream"
+    android:background="#FFF8F3"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="18dp"
+    android:fitsSystemWindows="true"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="18dp">
 
-    <!-- En-tête de la page Favoris -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/orange_light"
+        android:background="@drawable/bg_peach_box"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="16dp">
 
         <TextView
             android:id="@+id/tvTitreFavoris"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Mes favoris"
-            android:textColor="@color/orange_primary"
-            android:textSize="22sp"
+            android:textColor="#2D1B10"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvCompteurFavoris"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:text="0 objet enregistré"
-            android:textColor="@color/text_secondary"
+            android:textColor="#6E655F"
             android:textSize="13sp" />
     </LinearLayout>
 
@@ -39,19 +42,18 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="14dp"
-        android:indeterminateTint="@color/orange_primary"
+        android:indeterminateTint="#FF6B00"
         android:visibility="gone" />
 
-    <!-- État quand la liste est vide -->
     <LinearLayout
         android:id="@+id/layoutFavorisVide"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
-        android:background="@color/surface_white"
+        android:background="@drawable/bg_card_mockup"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="20dp"
+        android:padding="24dp"
         android:visibility="gone">
 
         <TextView
@@ -60,37 +62,33 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Aucun objet en favori pour le moment."
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
+            android:textColor="#2D1B10"
+            android:textSize="16sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center"
-            android:text="Parcourez le catalogue et enregistrez les objets qui vous intéressent."
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnExplorerCatalogueFavoris"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:backgroundTint="@color/orange_primary"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_button_orange"
+            android:paddingHorizontal="20dp"
             android:text="Explorer le catalogue"
-            android:textColor="@color/text_on_orange" />
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            app:backgroundTint="@null" />
     </LinearLayout>
 
-    <!-- Liste des objets favoris -->
     <ListView
         android:id="@+id/listViewFavoris"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
-        android:divider="@color/bg_cream"
-        android:dividerHeight="8dp" />
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="10dp"
+        android:paddingBottom="16dp" />
 
 </LinearLayout>

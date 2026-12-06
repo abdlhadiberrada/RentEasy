@@ -1,106 +1,135 @@
 package com.example.renteasy.activities;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ListView;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.renteasy.R;
-import com.example.renteasy.adapters.FavoriAdapter;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.ObjetItem;
 import com.example.renteasy.utils.NavigationHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class FavorisActivity extends AppCompatActivity {
 
     private TextView tvCompteurFavoris;
-    private ProgressBar progressBarFavoris;
     private LinearLayout layoutFavorisVide;
-    private Button btnExplorerCatalogueFavoris;
     private ListView listViewFavoris;
 
-    private final List<ObjetItem> listeFavoris = new ArrayList<>();
-    private FavoriAdapter adapter;
+    private final List<ObjetItem> favorisList = new ArrayList<>();
+    private BaseAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_favoris);
 
-        initialiserVues();
-        chargerFavorisMock();
-        configurerEvenements();
-    }
-
-    private void initialiserVues() {
         tvCompteurFavoris = findViewById(R.id.tvCompteurFavoris);
-        progressBarFavoris = findViewById(R.id.progressBarFavoris);
         layoutFavorisVide = findViewById(R.id.layoutFavorisVide);
-        btnExplorerCatalogueFavoris = findViewById(R.id.btnExplorerCatalogueFavoris);
         listViewFavoris = findViewById(R.id.listViewFavoris);
+        Button btnExplorer = findViewById(R.id.btnExplorerCatalogueFavoris);
 
-        adapter = new FavoriAdapter(this, listeFavoris, this::afficherConfirmationRetrait);
+        if (btnExplorer != null) {
+            btnExplorer.setOnClickListener(v ->
+                    NavigationHelper.fromMainToCatalogue(this, null, null));
+        }
+
+        final int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
+
+        adapter = new BaseAdapter() {
+            @Override
+            public int getCount() {
+                return favorisList.size();
+            }
+
+            @Override
+            public ObjetItem getItem(int position) {
+                return favorisList.get(position);
+            }
+
+            @Override
+            public long getItemId(int position) {
+                return favorisList.get(position).getId();
+            }
+
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                View view = convertView;
+                if (view == null) {
+                    view = LayoutInflater.from(FavorisActivity.this)
+                            .inflate(R.layout.item_favori, parent, false);
+                }
+
+                ObjetItem item = getItem(position);
+                TextView tvTitre = view.findViewById(R.id.tvFavoriTitre);
+                TextView tvPrix = view.findViewById(R.id.tvFavoriPrix);
+                TextView tvVille = view.findViewById(R.id.tvFavoriVille);
+                View btnRetirer = view.findViewById(R.id.btnRetirerFavori);
+
+                if (tvTitre != null) tvTitre.setText(item.getTitre());
+                if (tvPrix != null) {
+                    tvPrix.setText(String.format(Locale.FRANCE, "%.0f MAD/jour", item.getPrixParJour()));
+                }
+                if (tvVille != null) {
+                    tvVille.setText(item.getCategorie() + " • " + item.getVille());
+                }
+                if (btnRetirer != null) {
+                    btnRetirer.setOnClickListener(v -> {
+                        if (currentUserId > 0) {
+                            DatabaseHelper.getInstance(FavorisActivity.this)
+                                    .removeFavori(currentUserId, item.getId());
+                            chargerFavoris();
+                            Toast.makeText(FavorisActivity.this, "Retiré des favoris", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }
+                return view;
+            }
+        };
+
         listViewFavoris.setAdapter(adapter);
-    }
-
-    private void chargerFavorisMock() {
-        progressBarFavoris.setVisibility(View.VISIBLE);
-        listeFavoris.clear();
-
-        listeFavoris.add(new ObjetItem(1, "Console PlayStation 5", "Gaming", 120.0, 4.8, "Marrakech", 4, 0));
-        listeFavoris.add(new ObjetItem(2, "Appareil photo Canon EOS R50", "Photo", 100.0, 4.7, "Casablanca", 3, 0));
-
-        adapter.notifyDataSetChanged();
-        progressBarFavoris.setVisibility(View.GONE);
-        mettreAJourAffichage();
-    }
-
-    private void configurerEvenements() {
         listViewFavoris.setOnItemClickListener((parent, view, position, id) -> {
-            ObjetItem favoriClique = listeFavoris.get(position);
-            NavigationHelper.fromFavorisToObjetDetail(FavorisActivity.this, favoriClique.getId());
+            ObjetItem item = favorisList.get(position);
+            NavigationHelper.fromFavorisToObjetDetail(this, item.getId());
         });
-
-        listViewFavoris.setOnItemLongClickListener((parent, view, position, id) -> {
-            ObjetItem favoriSelectionne = listeFavoris.get(position);
-            afficherConfirmationRetrait(position, favoriSelectionne);
-            return true;
-        });
-
-        btnExplorerCatalogueFavoris.setOnClickListener(v ->
-                NavigationHelper.fromMainToCatalogue(FavorisActivity.this, null, null));
     }
 
-    private void afficherConfirmationRetrait(int position, ObjetItem favori) {
-        new AlertDialog.Builder(this)
-                .setTitle("Retirer des favoris")
-                .setMessage("Voulez-vous retirer \"" + favori.getTitre() + "\" de vos favoris ?")
-                .setPositiveButton("Retirer", (dialog, which) -> {
-                    listeFavoris.remove(position);
-                    adapter.notifyDataSetChanged();
-                    mettreAJourAffichage();
-                    Toast.makeText(FavorisActivity.this, "Retiré des favoris.", Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton("Annuler", null)
-                .show();
+    @Override
+    protected void onResume() {
+        super.onResume();
+        chargerFavoris();
     }
 
-    private void mettreAJourAffichage() {
-        int nb = listeFavoris.size();
-        String texteCompteur = nb <= 1 ? nb + " objet enregistré" : nb + " objets enregistrés";
-        tvCompteurFavoris.setText(texteCompteur);
+    private void chargerFavoris() {
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
 
-        boolean estVide = listeFavoris.isEmpty();
-        layoutFavorisVide.setVisibility(estVide ? View.VISIBLE : View.GONE);
-        listViewFavoris.setVisibility(estVide ? View.GONE : View.VISIBLE);
+        favorisList.clear();
+        if (currentUserId > 0) {
+            favorisList.addAll(DatabaseHelper.getInstance(this).getFavorisForUser(currentUserId));
+        }
+        adapter.notifyDataSetChanged();
+
+        int count = favorisList.size();
+        if (tvCompteurFavoris != null) {
+            tvCompteurFavoris.setText(count + (count > 1 ? " objets enregistrés" : " objet enregistré"));
+        }
+        if (layoutFavorisVide != null) {
+            layoutFavorisVide.setVisibility(favorisList.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+        listViewFavoris.setVisibility(favorisList.isEmpty() ? View.GONE : View.VISIBLE);
     }
 }

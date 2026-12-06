@@ -1,126 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/re_bg_screen"
+    android:background="#FFF8F3"
     android:fillViewport="true"
     android:fitsSystemWindows="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:padding="24dp">
 
         <ImageView
             android:id="@+id/imgLogo"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_marginTop="40dp"
+            android:layout_width="86dp"
+            android:layout_height="86dp"
+            android:layout_marginTop="24dp"
             android:contentDescription="Logo RentEasy"
-            android:src="@drawable/ic_logo"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:src="@drawable/ic_logo" />
 
         <TextView
             android:id="@+id/txtWelcome"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
-            android:text="Bienvenue !"
-            android:textColor="@color/re_brown"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/imgLogo" />
+            android:layout_marginTop="16dp"
+            android:text="Bienvenue sur Renteasy"
+            android:textColor="#2D1B10"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/txtSub"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Connectez-vous à votre compte"
-            android:textColor="@color/re_grey"
-            android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtWelcome" />
+            android:layout_marginTop="4dp"
+            android:text="Louez facilement des objets près de chez vous"
+            android:textColor="#6E655F"
+            android:textSize="13sp" />
 
         <EditText
             android:id="@+id/edtEmail"
-            style="@style/RE.Input"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="26dp"
+            android:background="@drawable/bg_peach_box"
             android:hint="Adresse e-mail"
             android:inputType="textEmailAddress"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtSub" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#2D1B10"
+            android:textColorHint="#8A7060"
+            android:textSize="14sp" />
 
         <EditText
             android:id="@+id/edtPassword"
-            style="@style/RE.Input"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_peach_box"
             android:hint="Mot de passe"
             android:inputType="textPassword"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/edtEmail" />
+            android:paddingHorizontal="16dp"
+            android:textColor="#2D1B10"
+            android:textColorHint="#8A7060"
+            android:textSize="14sp" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnLogin"
-            style="@style/RE.Button"
-            android:layout_width="0dp"
-            android:layout_height="52dp"
-            android:layout_marginTop="28dp"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_button_orange"
             android:text="Se connecter"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/edtPassword" />
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btnDemo"
-            android:layout_width="0dp"
+            android:layout_width="match_parent"
             android:layout_height="50dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_input_rounded"
-            android:text="Launch demo without login"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card_mockup"
+            android:text="Passer / Mode visiteur"
             android:textAllCaps="false"
-            android:textColor="@color/orange_primary"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnLogin" />
+            android:textColor="#2D1B10"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
         <ProgressBar
             android:id="@+id/progressLogin"
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:layout_marginTop="14dp"
-            android:indeterminateTint="#F47712"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnDemo" />
+            android:indeterminateTint="#FF6B00"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/txtRegister"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="14dp"
             android:padding="12dp"
-            android:text="Vous n'avez pas de compte ? Créer un compte"
-            android:textColor="@color/re_brown"
+            android:text="Pas encore de compte ? S'inscrire"
+            android:textColor="#FF6B00"
             android:textSize="14sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/progressLogin" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            android:textStyle="bold" />
+    </LinearLayout>
 </ScrollView>

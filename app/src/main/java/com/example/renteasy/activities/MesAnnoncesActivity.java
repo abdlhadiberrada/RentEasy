@@ -14,8 +14,8 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.renteasy.R;
 import com.example.renteasy.adapters.AnnonceAdapter;
+import com.example.renteasy.database.DatabaseHelper;
 import com.example.renteasy.models.Annonce;
-import com.example.renteasy.utils.LocalDataStore;
 import com.example.renteasy.utils.NavigationHelper;
 
 import java.util.ArrayList;
@@ -73,10 +73,15 @@ public class MesAnnoncesActivity extends AppCompatActivity implements AnnonceAda
         updateChipStyle(chipDisponibles, "Disponible".equals(statutFilter));
         updateChipStyle(chipSuspendues, "Suspendue".equals(statutFilter));
 
+        int currentUserId = getSharedPreferences(NavigationHelper.PREFS_NAME, MODE_PRIVATE)
+                .getInt("userId", -1);
+
         filteredAnnonces.clear();
-        for (Annonce a : LocalDataStore.getInstance().getAnnonces()) {
-            if ("TOUTES".equals(statutFilter) || a.getStatut().equalsIgnoreCase(statutFilter)) {
-                filteredAnnonces.add(a);
+        if (currentUserId > 0) {
+            for (Annonce a : DatabaseHelper.getInstance(this).getAnnoncesByProprietaire(currentUserId)) {
+                if ("TOUTES".equals(statutFilter) || a.getStatut().equalsIgnoreCase(statutFilter)) {
+                    filteredAnnonces.add(a);
+                }
             }
         }
         adapter.notifyDataSetChanged();
@@ -105,7 +110,7 @@ public class MesAnnoncesActivity extends AppCompatActivity implements AnnonceAda
     @Override
     public void onToggleStatutClick(Annonce annonce, int position) {
         String nouveauStatut = "Disponible".equals(annonce.getStatut()) ? "Suspendue" : "Disponible";
-        annonce.setStatut(nouveauStatut);
+        DatabaseHelper.getInstance(this).updateAnnonceStatut(annonce.getId(), nouveauStatut);
         applyFilter(currentFilter);
         Toast.makeText(this, "Annonce " + nouveauStatut.toLowerCase(), Toast.LENGTH_SHORT).show();
     }
@@ -116,7 +121,7 @@ public class MesAnnoncesActivity extends AppCompatActivity implements AnnonceAda
                 .setTitle("Supprimer l'annonce")
                 .setMessage("Voulez-vous vraiment supprimer « " + annonce.getTitre() + " » ?")
                 .setPositiveButton("Supprimer", (dialog, which) -> {
-                    LocalDataStore.getInstance().deleteAnnonce(annonce.getId());
+                    DatabaseHelper.getInstance(this).deleteAnnonce(annonce.getId());
                     applyFilter(currentFilter);
                     Toast.makeText(this, "Annonce supprimée", Toast.LENGTH_SHORT).show();
                 })
